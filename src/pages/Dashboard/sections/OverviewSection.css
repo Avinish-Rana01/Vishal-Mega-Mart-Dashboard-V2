@@ -747,10 +747,10 @@
 
 .vmm-ov-table-scroll {
   width: 100%;
-  /* Fill remaining viewport height down to footer; scrolls vertically when stores exceed viewport */
-  max-height: calc(100vh - 365px);
-  min-height: 294px;
-  overflow: auto;
+  /* Expand to full content height (no inner vertical scroll); keep horizontal scroll if wide */
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: visible;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
 }
