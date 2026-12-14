@@ -660,13 +660,13 @@ export default function OverviewSection({ onJumpToSection }) {
                 {renderSortableTh('store', 'STORE')}
                 {!isWarehouseOnly && renderSortableTh('score', 'SCORE', 'vmm-ov-th-score')}
                 {permissions.live_stock && renderSortableTh('coverage', 'COVERAGE')}
-                {permissions.sale && renderSortableTh('checkout', 'RFID CHECKOUT')}
+                {permissions.sale && renderSortableTh('checkout', 'CHECKOUT')}
                 {permissions.store_validation && renderSortableTh('validation', 'VAL. PENDING')}
-                {(permissions.void || permissions.return) && renderSortableTh('voidReturn', 'VOID / RET. PENDING')}
+                {(permissions.void || permissions.return) && renderSortableTh('voidReturn', 'VOID / RET.')}
                 {isWarehouseOnly && permissions.dc_validation && renderSortableTh('dcProcessed', 'DC PROCESSED HUs')}
-                {permissions.dc_validation && renderSortableTh('dcUnprocessed', 'DC UNPROCESSED')}
+                {permissions.dc_validation && renderSortableTh('dcUnprocessed', 'DC UNPROC.')}
                 {isWarehouseOnly && permissions.dc_validation && renderSortableTh('dcArticles', 'PROCESSED ARTICLES')}
-                {permissions.cycle_count && renderSortableTh('cycleCount', 'LAST CYCLE COUNT')}
+                {permissions.cycle_count && renderSortableTh('cycleCount', 'CYCLE COUNT')}
                 <th className="vmm-ov-th-why">WHY</th>
               </tr>
             </thead>
@@ -855,12 +855,6 @@ export default function OverviewSection({ onJumpToSection }) {
                               }
                               onMouseLeave={hideCellReason}
                             >
-                              <span className="vmm-ov-progress-track">
-                                <span
-                                  className={`vmm-ov-progress-fill vmm-ov-progress-fill--${row.coverageTier}`}
-                                  style={{ width: barWidth }}
-                                />
-                              </span>
                               <span
                                 className={`vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--${
                                   coverageReasons.length > 0
@@ -1139,7 +1133,12 @@ export default function OverviewSection({ onJumpToSection }) {
                                   <AlertTriangle size={11} strokeWidth={2.4} />
                                 )}
                               </span>
-                              <span className="vmm-ov-why-text">{primaryReason.text}</span>
+                              <span className="vmm-ov-why-text">
+                                {primaryReason.severity === 'green' &&
+                                primaryReason.text === 'All tracked RFID metrics within target thresholds'
+                                  ? 'All metrics within target'
+                                  : primaryReason.text}
+                              </span>
                             </span>
                             <span className="vmm-ov-why-end">
                               {extraIssueCount > 0 && (
