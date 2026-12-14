@@ -66,6 +66,7 @@
   z-index: 40;
   padding: 2px 9px 0 9px;
   background: #ffffff;
+  border-bottom: 1px solid #eceef0;
 }
 
 .vmm-dash-scroll-area {
@@ -171,7 +172,7 @@
   z-index: 1;
   left: 0;
   top: 0;
-  bottom: 0;
+  bottom: -1px;
   background: #eceef0;
   border-radius: 10px 10px 0 0;
   pointer-events: none;
