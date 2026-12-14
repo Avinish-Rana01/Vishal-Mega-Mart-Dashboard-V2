@@ -575,9 +575,11 @@ export default function CycleCountSection() {
 
     if (tableSort === 'latest') {
       sortedData.sort((a, b) => {
-        const dateA = new Date(`${a.DATE}T${a.END_DateTime || '00:00:00'}`);
-        const dateB = new Date(`${b.DATE}T${b.END_DateTime || '00:00:00'}`);
-        return dateB - dateA;
+        const tsA = a.DATE ? new Date(`${a.DATE}T${a.END_DateTime || '00:00:00'}`).getTime() : 0;
+        const tsB = b.DATE ? new Date(`${b.DATE}T${b.END_DateTime || '00:00:00'}`).getTime() : 0;
+        const validA = Number.isNaN(tsA) ? 0 : tsA;
+        const validB = Number.isNaN(tsB) ? 0 : tsB;
+        return validB - validA;
       });
     } else if (tableSort === 'longest') {
       sortedData.sort((a, b) => (b.durationMins || 0) - (a.durationMins || 0));
