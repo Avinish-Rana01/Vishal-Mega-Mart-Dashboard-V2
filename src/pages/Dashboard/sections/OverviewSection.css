@@ -6,11 +6,17 @@
   gap: 8px;
 }
 
-/* 6 KpiCard2 cards in a single row on desktop */
+/* 6 KpiCard2 cards in a single row on desktop — sticky while scrolling Store Scorecard */
 .vmm-ov-kpi-row {
   display: grid;
   grid-template-columns: repeat(var(--ov-kpi-cols, 6), minmax(0, 1fr));
   gap: 11px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffff;
+  padding: 6px 0 8px 0;
+  margin-top: -6px;
 }
 
 .vmm-ov-kpi-slot {
