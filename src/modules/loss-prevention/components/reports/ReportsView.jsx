@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import PageHeader from '../common/PageHeader';
 import SelectedStore from '../common/SelectedStore';
 import DateFilter from '../common/DateFilter';
@@ -1581,12 +1582,13 @@ const ReportsView = () => {
       {/* ------------------------------------------------------------- */}
       {/* 4. MODAL POPUP: Detailed Incident Report for Selected Date & Store */}
       {/* ------------------------------------------------------------- */}
-      {modalOpen && (
+      {modalOpen && createPortal(
         <div
           className="fixed inset-0 z-[2000] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150 print:hidden overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-labelledby="modal-incident-title"
+          onClick={() => setModalOpen(false)}
         >
           <div
             className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-7xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 overscroll-contain"
@@ -1832,7 +1834,8 @@ const ReportsView = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* SweetAlert Modal Dialog */}
