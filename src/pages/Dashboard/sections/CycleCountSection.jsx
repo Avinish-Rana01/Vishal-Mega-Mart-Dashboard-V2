@@ -810,7 +810,7 @@ export default function CycleCountSection() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, type: "spring", bounce: 0.2 }}
-              key={row.REF_NO || row.STORE_CODE}
+              key={`${row.STORE_CODE || 'row'}-${row.REF_NO || 'none'}`}
               className={`cc-data-grid-tr ${isRowHighlighted ? 'row-updated-pulse' : ''}`}
             >
             <td className="cc-data-grid-td cc-data-grid-td-bold">

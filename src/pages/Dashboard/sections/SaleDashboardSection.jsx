@@ -283,9 +283,9 @@ export default function SaleDashboardSection() {
         <div className="cc-card">
         <ChartToolbar
           leftContent={
-            <h3 className="cc-data-grid-title" style={{ margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span className="cc-data-grid-title" style={{ margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Sales Breakdown <span className="hide-on-mobile">by Store</span>
-            </h3>
+            </span>
           }
           rightContent={
             <>
