@@ -125,7 +125,21 @@
 
   .vmm-top-header {
     gap: 8px !important;
+    align-items: center !important;
     border-bottom: 1px solid #f1f5f9;
+  }
+
+  .vmm-top-header .vmm-brand-section {
+    gap: 10px !important;
+  }
+
+  .vmm-top-header--no-breadcrumb .vmm-brand-home-btn {
+    transform: none !important;
+  }
+
+  .vmm-top-header .vmm-brand-logo-icon {
+    height: 22px !important;
+    margin: 0 !important;
   }
 
   .vmm-top-header .vmm-mobile-menu-btn,
