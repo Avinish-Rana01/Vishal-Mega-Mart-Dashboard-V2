@@ -28,7 +28,7 @@ export default function PageHeader({
 
   return (
     <div
-      className={`sticky top-0 z-20 bg-[#f8fafb]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5 pt-2.5 pb-2.5 px-3 sm:px-4 rounded-xl border-b border-slate-200/80 shadow-2xs transition-all ${className}`}
+      className={`lp-page-header sticky top-0 z-20 bg-[#f8fafb]/95 backdrop-blur-md flex flex-wrap items-center justify-between gap-2.5 pt-2.5 pb-2.5 px-3 sm:px-4 rounded-xl border-b border-slate-200/80 shadow-2xs transition-all ${className}`}
     >
       {/* 1. Left Side: Page Title + 3-Way View Toggle (Dashboard / Analytics / Reports) */}
       <div className="flex flex-wrap items-center gap-3">
@@ -76,7 +76,7 @@ export default function PageHeader({
 
       {/* 2. Right Side: Filters / Actions Slot */}
       {children && (
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 ml-auto">
+        <div className="lp-page-filters flex flex-wrap items-center gap-2 sm:gap-2.5 ml-auto">
           {children}
         </div>
       )}

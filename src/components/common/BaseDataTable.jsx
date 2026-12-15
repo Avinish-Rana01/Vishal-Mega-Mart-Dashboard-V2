@@ -1,5 +1,49 @@
-import React, { useState, useMemo } from 'react';
-import { ChevronUp, ChevronDown, ChevronsUpDown, Loader2, Search, Inbox } from 'lucide-react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Loader2, Search, Inbox } from 'lucide-react';
+import useMobileViewport from '../../hooks/useMobileViewport';
+
+// Keep scroll updates local so a swipe doesn't re-render the table's rows.
+function MobileTableNavigation({ viewportRef }) {
+  const [canGoLeft, setCanGoLeft] = useState(false);
+  const [canGoRight, setCanGoRight] = useState(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const update = () => {
+      setCanGoLeft(viewport.scrollLeft > 1);
+      setCanGoRight(viewport.scrollLeft + viewport.clientWidth < viewport.scrollWidth - 1);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(viewport);
+    observer.observe(viewport.querySelector('table'));
+    viewport.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => {
+      observer.disconnect();
+      viewport.removeEventListener('scroll', update);
+    };
+  }, [viewportRef]);
+
+  if (!canGoLeft && !canGoRight) return null;
+  const move = direction => {
+    const viewport = viewportRef.current;
+    viewport.scrollBy({
+      left: direction * viewport.clientWidth * 0.8,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  };
+  return (
+    <div className="vmm-column-nav">
+      <button type="button" aria-label="Previous columns" disabled={!canGoLeft} onClick={() => move(-1)}>
+        <ChevronLeft size={18} />
+      </button>
+      Swipe to see more columns
+      <button type="button" aria-label="Next columns" disabled={!canGoRight} onClick={() => move(1)}>
+        <ChevronRight size={18} />
+      </button>
+    </div>
+  );
+}
 
 /**
  * Pure React Data Table Component
@@ -14,13 +58,9 @@ export default function BaseDataTable({
   skeletonRowsCount = 10,
   onRowClick = null,
   striped = true,
-  enablePagination = false,
-  pageSize = 10,
-  searching = false,
   searchQuery = '',
   emptyTitle = null,
   emptySubtitle = null,
-  lengthChange = false,
   containerClassName = "vmm-table-container",
   tableClassName = "vmm-table",
   ordering = true,
@@ -30,6 +70,8 @@ export default function BaseDataTable({
   getRowClassName = null,
   getRowStyle = null
 }) {
+  const viewportRef = useRef(null);
+  const isMobile = useMobileViewport();
   const [sortCol, setSortCol] = useState(null);
   const [sortDir, setSortDir] = useState(null); // 'asc' | 'desc' | null
 
@@ -133,8 +175,8 @@ export default function BaseDataTable({
     ));
   };
 
-  return (
-    <div className={containerClassName}>
+  const table = (
+    <div className={containerClassName} ref={viewportRef}>
       <div className="dt-container" style={{ position: 'relative', minWidth: '100%', width: 'max-content' }}>
         {isLoading && (
           <div className="vmm-table-loading-overlay">
@@ -253,5 +295,12 @@ export default function BaseDataTable({
         </table>
       </div>
     </div>
+  );
+
+  return (
+    <>
+      {isMobile && <MobileTableNavigation viewportRef={viewportRef} />}
+      {table}
+    </>
   );
 }

@@ -1,12 +1,14 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import BaseDataTable from './BaseDataTable';
+import useMobileViewport from '../../hooks/useMobileViewport';
 import ExportOptionsModal from './ExportOptionsModal';
 import { useStreamingExport } from '../../hooks/useStreamingExport';
 import { getActiveUserId } from '../../services/stockService';
 import './LiveStockDataTable.css';
 
 export default function ReportDataTableCard({
+  mobileList,
   columns = [],
   data = [],
   exportData = null,
@@ -37,6 +39,8 @@ export default function ReportDataTableCard({
   getRowClassName = null,
   getRowStyle = null
 }) {
+  const isMobile = useMobileViewport();
+  const MobileList = isMobile && mobileList?.component;
   const [internalSearch, setInternalSearch] = useState(searchValue || '');
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
@@ -319,7 +323,7 @@ export default function ReportDataTableCard({
   const endEntry = effectiveTotal === 0 || isDataEmpty ? 0 : Math.min(pageIndex * pageSize, effectiveTotal);
 
   return (
-    <div className="ls-table-wrapper">
+    <div className={MobileList ? 'ls-table-wrapper vmm-registration-list' : 'ls-table-wrapper'}>
       
       <div className="ls-toolbar-top">
         <div className="ls-toolbar-left">
@@ -362,13 +366,13 @@ export default function ReportDataTableCard({
                   <polyline points="7 10 12 15 17 10" />
                   <line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                Export Data To Excel
+                {MobileList ? 'Export to Excel' : 'Export Data To Excel'}
               </button>
             )
           )}
           
           <div className="ls-entries-select">
-            <span>Show</span>
+            <span>{MobileList ? 'Rows' : 'Show'}</span>
             
             <div className="custom-select-container" ref={pageSizeDropdownRef} style={{ position: 'relative' }}>
               <div 
@@ -404,7 +408,7 @@ export default function ReportDataTableCard({
               )}
             </div>
 
-            <span>entries</span>
+            {!MobileList && <span>entries</span>}
           </div>
         </div>
         
@@ -419,27 +423,42 @@ export default function ReportDataTableCard({
         </div>
       </div>
 
-      <BaseDataTable
-        columns={columns}
-        data={filteredData}
-        searchQuery={internalSearch}
-        isLoading={Boolean(isLoading || isRefreshing)}
-        skeletonRowsCount={Math.max(Number(skeletonRowsCount) || 10, 10)}
-        onRowClick={onRowClick}
-        striped={striped}
-        totals={totals}
-        enablePagination={false}
-        searching={false}
-        lengthChange={false}
-        domConfig='<"top">rt<"clear">'
-        containerClassName="vmm-table-container"
-        tableClassName={tableClassName}
-        onSortChange={onSortChange}
-        externalSortCol={sortColumn}
-        externalSortDir={sortDirection}
-        getRowClassName={getRowClassName}
-        getRowStyle={getRowStyle}
-      />
+      {MobileList ? (
+        <MobileList
+          titleKey={mobileList.titleKey}
+          pageIndex={pageIndex}
+          columns={columns}
+          rows={filteredData}
+          loading={isLoading || isRefreshing}
+          search={internalSearch}
+          sortColumn={sortColumn}
+          sortDirection={sortDirection}
+          onSortChange={onSortChange}
+          getRowClassName={getRowClassName}
+        />
+      ) : (
+        <BaseDataTable
+          columns={columns}
+          data={filteredData}
+          searchQuery={internalSearch}
+          isLoading={Boolean(isLoading || isRefreshing)}
+          skeletonRowsCount={Math.max(Number(skeletonRowsCount) || 10, 10)}
+          onRowClick={onRowClick}
+          striped={striped}
+          totals={totals}
+          enablePagination={false}
+          searching={false}
+          lengthChange={false}
+          domConfig='<"top">rt<"clear">'
+          containerClassName="vmm-table-container"
+          tableClassName={tableClassName}
+          onSortChange={onSortChange}
+          externalSortCol={sortColumn}
+          externalSortDir={sortDirection}
+          getRowClassName={getRowClassName}
+          getRowStyle={getRowStyle}
+        />
+      )}
       
       <div className="ls-toolbar-bottom">
         <div className="ls-pagination-info">

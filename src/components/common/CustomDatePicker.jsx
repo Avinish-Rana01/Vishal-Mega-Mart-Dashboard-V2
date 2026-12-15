@@ -3,6 +3,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import CustomDropdown from './CustomDropdown';
+import useMobileViewport from '../../hooks/useMobileViewport';
 import './CustomDatePicker.css';
 
 const MONTH_SHORT = [
@@ -78,6 +79,7 @@ export default function CustomDatePicker({
   };
 
   const pickerRef = useRef(null);
+  const isMobile = useMobileViewport();
   const [isOpen, setIsOpen] = useState(false);
 
   const selectedDate = parseDate(value);
@@ -142,6 +144,7 @@ export default function CustomDatePicker({
         name={name}
         popperPlacement="bottom-start"
         portalId="root-portal"
+        withPortal={isMobile}
         onCalendarOpen={() => setIsOpen(true)}
         onCalendarClose={() => setIsOpen(false)}
         customInput={
@@ -230,6 +233,11 @@ export default function CustomDatePicker({
         )}
       >
         <div className="vmm-datepicker-footer">
+          {isMobile && (
+            <button type="button" className="vmm-dp-footer-clear-btn" onClick={() => pickerRef.current?.setOpen(false)}>
+              Cancel
+            </button>
+          )}
           <button
             type="button"
             className="vmm-dp-today-btn"

@@ -32,6 +32,8 @@ import {
 } from 'recharts'; */
 import { useAuth } from '../../../context/AuthContext';
 import { useDashboardOverview } from '../../../hooks/useDashboardData';
+import useMobileViewport from '../../../hooks/useMobileViewport';
+import MobileScorecard from './MobileScorecard';
 import StatCard from '../../../modules/loss-prevention/components/common/StatCard';
 import TickerNumber from '../../../modules/loss-prevention/components/common/TickerNumber';
 import DashboardShimmer from '../../../components/common/DashboardShimmer';
@@ -120,6 +122,7 @@ function ScorecardReasonTooltip({ tip }) {
 export default function OverviewSection({ onJumpToSection }) {
   const { hasSection, userRole } = useAuth();
   const { rawData, isLoading, error, highlightedStore, connectionStatus } = useDashboardOverview();
+  const isMobile = useMobileViewport();
   const [sortConfig, setSortConfig] = useState({ key: null, dir: null });
   const [showScoreInfo, setShowScoreInfo] = useState(false);
   const [showStatusLegend, setShowStatusLegend] = useState(true);
@@ -649,6 +652,18 @@ export default function OverviewSection({ onJumpToSection }) {
           </button>
         </div>
 
+        {isMobile ? (
+          <MobileScorecard
+            rows={sortedRows}
+            permissions={permissions}
+            warehouseOnly={isWarehouseOnly}
+            sortConfig={sortConfig}
+            onSort={handleSort}
+            onJump={jump}
+            onReasons={setWhyModalRow}
+            highlightedStore={highlightedStore}
+          />
+        ) : (
         <div
           className={`vmm-ov-table-scroll${sortedRows.length <= 6 ? ' vmm-ov-table-scroll--fit' : ''}`}
           onScroll={hideCellReason}
@@ -674,7 +689,7 @@ export default function OverviewSection({ onJumpToSection }) {
               {sortedRows.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="cc-data-grid-empty-cell">
-                    No store records available yet.
+                    <span className="vmm-empty-scorecard">No store records available yet.</span>
                   </td>
                 </tr>
               ) : (
@@ -685,10 +700,6 @@ export default function OverviewSection({ onJumpToSection }) {
                     (row.hasSale && permissions.sale && 'sale') ||
                     (row.hasDcValidation && permissions.dc_validation && 'dc_validation') ||
                     'live_stock';
-
-                  const barWidth = row.coveragePct !== null
-                    ? `${Math.max(4, Math.min(100, row.coveragePct))}%`
-                    : '0%';
 
                   const isUpdatedRow =
                     highlightedStore && highlightedStore === String(row.storeCode || '').toUpperCase();
@@ -1158,7 +1169,8 @@ export default function OverviewSection({ onJumpToSection }) {
             </tbody>
           </table>
         </div>
-        <ScorecardReasonTooltip tip={hoverTip} />
+        )}
+        {!isMobile && <ScorecardReasonTooltip tip={hoverTip} />}
       </section>
 
       {/* Dual Trend Chart + What Needs Attention Insights Row */}

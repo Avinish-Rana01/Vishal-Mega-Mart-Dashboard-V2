@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Edit2, Power, Plus } from 'lucide-react';
+import { Edit2, Plus } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
+import RegistrationList from './RegistrationList';
+import RegistrationSheet from './RegistrationSheet';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import ToastNotification from '../../components/common/ToastNotification';
 import { SearchButton, ClearButton } from '../../components/common/ReportActionButton';
@@ -23,6 +25,7 @@ export default function WarehouseRegistrationPage() {
   const [whName, setWhName] = useState('');
   const [whAddress, setWhAddress] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [editingWhId, setEditingWhId] = useState(null);
   const [editTriggerAnim, setEditTriggerAnim] = useState(false);
   const whCodeInputRef = useRef(null);
@@ -82,17 +85,6 @@ export default function WarehouseRegistrationPage() {
     fetchWarehouses();
   }, [fetchWarehouses]);
 
-  // Keyboard shortcut: Escape cancels edit mode
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isEditing) {
-        resetForm();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isEditing]);
-
   // Sync edit mode state to document.body for sidebar green gradient transition
   useEffect(() => {
     if (isEditing) {
@@ -107,6 +99,7 @@ export default function WarehouseRegistrationPage() {
 
   // Reset / Clear form
   const resetForm = () => {
+    setCreating(false);
     setWhCode('');
     setWhName('');
     setWhAddress('');
@@ -127,7 +120,11 @@ export default function WarehouseRegistrationPage() {
     setEditTriggerAnim(true);
     setTimeout(() => setEditTriggerAnim(false), 550);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!window.matchMedia('(max-width: 767px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setAlert(null);
+    }
   };
 
   // Submit Handler (Create or Update)
@@ -406,7 +403,15 @@ export default function WarehouseRegistrationPage() {
       <ToastNotification alert={alert} onClose={() => setAlert(null)} />
 
       {/* Top Search / Form Card (VMM Standard Design) */}
-      <div className={`report-search-card ${editTriggerAnim ? 'vmm-edit-shake-anim' : ''}`}>
+      <RegistrationSheet
+        entity="Warehouse" count={warehouses.length}
+        creating={creating} setCreating={setCreating}
+        editing={isEditing} editingId={editingWhId}
+        values={[whCode, whName, whAddress]}
+        busy={isSubmitting} alert={alert} setAlert={setAlert}
+        onReset={resetForm} onSubmit={handleSubmit}
+        className={`report-search-card ${editTriggerAnim ? 'vmm-edit-shake-anim' : ''}`}
+      >
         <div className={`report-search-header ${isEditing ? 'vmm-edit-mode-header' : ''}`}>
           <span>
             {isEditing 
@@ -477,11 +482,12 @@ export default function WarehouseRegistrationPage() {
             </div>
           </div>
         </form>
-      </div>
+      </RegistrationSheet>
 
       {/* Standard VMM ReportDataTableCard */}
       <div>
         <ReportDataTableCard
+          mobileList={{ component: RegistrationList, titleKey: 'Wh_Name' }}
           columns={columns}
           data={paginatedData}
           exportData={exportFormattedWarehouses}

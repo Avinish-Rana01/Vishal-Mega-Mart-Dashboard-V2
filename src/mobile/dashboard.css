@@ -1,0 +1,289 @@
+/* Imported by mobile.css only for widths up to 767px. */
+.vmm-dash-tabs-bar {
+  display: flex;
+  align-items: stretch;
+  padding: 4px 0 0 0 !important;
+  background: #ffffff;
+  border-bottom: 1px solid #eceef0;
+}
+
+.vmm-dash-tabs-list {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  gap: 2px;
+  overscroll-behavior-x: contain;
+}
+
+.vmm-dash-tabs-list .vmm-dash-tab-btn {
+  min-height: 40px;
+  padding: 7px 11px 8px 11px;
+  font-size: 12.5px;
+  gap: 5px;
+}
+
+/* The native select opens the phone's own accessible list of allowed tabs. */
+.vmm-dash-tabs-bar .vmm-section-picker {
+  position: relative;
+  display: grid;
+  flex: 0 0 44px;
+  min-height: 40px;
+  place-items: center;
+  background: #ffffff;
+  color: #3B82F6;
+  border-left: 1px solid #e2e8f0;
+  box-shadow: -8px 0 12px -6px rgba(15, 23, 42, 0.12);
+  z-index: 3;
+}
+
+.vmm-section-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.vmm-section-picker:focus-within {
+  outline: 2px solid #3B82F6;
+  outline-offset: -3px;
+}
+
+.vmm-dash-scroll-area {
+  margin-top: 6px;
+  padding: 2px 8px 12px 8px;
+}
+
+.vmm-dash-scroll-area .vmm-dashboard-stack {
+  padding: 10px;
+  border-radius: 14px;
+}
+
+/* Overview header, legend & KPI grid */
+.vmm-dashboard-body .vmm-ov-legend-bar {
+  padding: 4px 2px 6px;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.vmm-dashboard-body .vmm-ov-legend-left {
+  gap: 6px 8px;
+}
+
+.vmm-dashboard-body .vmm-ov-legend-right {
+  margin-left: auto;
+  gap: 6px;
+}
+
+.vmm-dashboard-body .vmm-ov-kpi-row {
+  /* Stacked sticky cards would cover the scorecard while scrolling. */
+  position: static;
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vmm-dashboard-body .vmm-ov-kpi-slot:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 560px) {
+  .vmm-dashboard-body .vmm-ov-kpi-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vmm-dashboard-body .vmm-ov-kpi-slot:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 339px) {
+  .vmm-dashboard-body .vmm-ov-kpi-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vmm-ov-rag-inline, .vmm-ov-scorecard-header, .vmm-ov-legend-bar,
+.ds-header, .ds-header-main, .ds-header-title-row, .ds-header-actions,
+.ds-header-actions-inline, .ds-header-actions-inline > div, .ds-card-title--flex,
+.ls-filter-container, .ls-toolbar-secondary, .ls-toolbar-controls-left, .cc-data-grid-header {
+  flex-wrap: wrap;
+  min-width: 0;
+  height: auto;
+}
+
+.vmm-dashboard-body .vmm-ov-scorecard-header {
+  padding: 10px 12px 8px;
+  gap: 8px;
+  align-items: center;
+}
+
+.vmm-dashboard-body :is(.ds-btn, .ls-filter-btn, .vmm-ov-legend-toggle,
+  .vmm-ov-score-info-btn, .vmm-ov-sp-close) {
+  min-height: 36px;
+  min-width: 36px;
+}
+
+.vmm-dashboard-body .vmm-ov-score-popover {
+  position: fixed;
+  inset: auto 12px 16px;
+  width: auto;
+  max-height: 75dvh;
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  z-index: 100;
+}
+
+.vmm-ov-why-modal-head .vmm-ov-why-modal-close {
+  min-width: 38px;
+  min-height: 38px;
+}
+
+.vmm-dashboard-body :is(.ds-charts-row--equal, .ds-charts-row--2col,
+  .ds-charts-row--3col, .dc-encoding-charts-row, .cc-split-layout) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  height: auto !important;
+  gap: 10px;
+}
+
+.vmm-dashboard-body .dc-encoding-charts-row > .ds-card { min-height: 320px; }
+.vmm-dashboard-body .ds-donut-chart-box { flex: none; }
+.vmm-dashboard-body .ls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.vmm-dashboard-body .ls-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Chart & Section Toolbars — uniform 38px control height & clean alignment */
+.vmm-dashboard-body .vmm-toolbar-header {
+  gap: 8px;
+}
+.vmm-dashboard-body .vmm-toolbar-header :is(.vmm-toolbar-title, .vmm-toolbar-controls) {
+  flex: 1 1 100% !important;
+  min-width: 0;
+  max-width: 100%;
+}
+.vmm-dashboard-body .vmm-toolbar-controls {
+  gap: 8px;
+  align-items: center;
+}
+.vmm-toolbar-header .vmm-search-container {
+  height: 38px;
+  margin-top: 0;
+}
+.vmm-toolbar-header .vmm-search-input {
+  min-width: 0;
+  font-size: 16px;
+}
+.vmm-toolbar-header .custom-dropdown-container { max-width: 100%; }
+.vmm-toolbar-header .custom-dropdown-container .ls-filter-select {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.vmm-toolbar-header .ls-dropdown-menu { max-width: calc(100vw - 48px); }
+.vmm-toolbar-header .ls-dropdown-item { min-height: 38px; white-space: normal !important; }
+.vmm-toolbar-controls .ls-filter-container {
+  height: auto;
+  border-radius: 12px;
+  gap: 6px;
+  padding: 5px 6px;
+  align-items: center;
+}
+.vmm-toolbar-controls .ls-filter-container :is(.custom-dropdown-container, .ls-filter-select, .ls-filter-input) {
+  height: 36px !important;
+}
+.vmm-toolbar-controls .ls-filter-container .ls-filter-input { font-size: 16px; width: 62px; }
+.vmm-toolbar-controls .ls-filter-container .ls-filter-label { flex: 1 0 100%; }
+.ls-toolbar-secondary .ls-toolbar-controls-left > .custom-dropdown-container:first-child {
+  width: 100% !important;
+}
+.ls-toolbar-controls-left .ls-filter-select { min-height: 38px; font-size: 13px; }
+.ls-toolbar-controls-left > div:empty { display: none !important; }
+.vmm-ov-scorecard-header .vmm-ov-excel-btn { min-height: 36px; padding: 5px 10px; }
+.vmm-dashboard-body :is(.ds-card, .cc-card, .ls-card, .cc-data-grid-card) { min-width: 0; max-width: 100%; }
+
+/* Loss Prevention navigation and panels share one containing block for each filter row. */
+.lp-module-root .lp-page-header {
+  position: relative;
+  top: auto;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  gap: 8px;
+}
+.lp-page-header > div { min-width: 0; width: 100%; }
+.lp-page-header nav {
+  width: 100%;
+  height: 42px;
+  justify-content: space-between;
+}
+.lp-page-header nav a {
+  flex: 1;
+  justify-content: center;
+  padding-inline: 6px;
+  min-width: 0;
+}
+.lp-page-header .lp-page-filters {
+  position: relative;
+  margin-left: 0 !important;
+  gap: 8px;
+}
+.lp-page-filters > .relative {
+  position: static;
+  flex: 1 1 0;
+  min-width: 140px;
+  max-width: 100%;
+}
+.lp-page-filters > .relative > button {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 40px;
+  max-width: 100%;
+}
+.lp-page-filters > .relative > button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.lp-page-filters > .relative > .absolute {
+  top: calc(100% + 4px);
+  right: 0;
+  width: min(100%, 480px);
+  min-width: 0;
+  max-height: 68dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lp-page-filters > .relative > .absolute > div { min-width: 0; }
+.lp-page-filters > .relative > .absolute button { min-height: 36px; }
+.lp-page-filters .react-datepicker :is(.react-datepicker__week, .react-datepicker__day-names) {
+  grid-template-columns: repeat(7, min(9vw, 2.1rem)) !important;
+}
+.lp-page-filters .react-datepicker :is(.react-datepicker__day, .react-datepicker__day-name) {
+  width: min(9vw, 2.1rem) !important;
+}
+.lp-stat-card > .relative { padding-right: 0; overflow-wrap: anywhere; }
+.lp-stat-card > .relative > h4 { white-space: normal; }
+.lp-stat-card > .absolute:last-child { opacity: 0.12; }
+.lp-module-root input:not([type="checkbox"], [type="radio"]) { font-size: 16px; min-height: 40px; }
+.lp-bell-root > div > button { width: 38px; height: 38px; }
+.lp-bell-root > div > button > span { top: -3px; right: -3px; }
+.lp-bell-root > div > .absolute {
+  position: fixed;
+  inset: 56px 10px auto auto;
+  width: min(380px, calc(100vw - 20px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+}
+
+@media (max-width: 389px) {
+  .lp-page-header nav svg { display: none; }
+  .lp-page-filters > .relative { flex-basis: 100%; width: 100%; }
+  .lp-page-filters > .relative > button { justify-content: space-between; }
+  .vmm-dashboard-body .ds-donut-legend-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

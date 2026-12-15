@@ -1,10 +1,69 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Building2, Tag, Settings, Truck, ClipboardList, Smartphone } from 'lucide-react';
+import { LayoutDashboard, Building2, Tag, Settings, Truck, ClipboardList, Smartphone, X, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { clearDashboardReturnPoint, getDashboardScrollContainer } from '../../utils/dashboardNavigationMemory';
 import { DiwaliSidebarDecorations } from '../festive/DiwaliTheme';
 import './Sidebar.css';
+
+const standaloneReportPaths = ['/reports/tag-cleaning', '/reports/stock-take'];
+
+// A native modal keeps focus and touch interaction inside the open navigation.
+function MobileNavigation({ menus, setIsOpen }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const phone = window.matchMedia('(max-width: 767px)');
+    const dialog = dialogRef.current;
+    const close = () => setIsOpen(false);
+    if (!phone.matches) {
+      close();
+      return;
+    }
+    dialog.showModal();
+    phone.addEventListener('change', close);
+    return () => {
+      phone.removeEventListener('change', close);
+      dialog.close();
+    };
+  }, [setIsOpen]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="vmm-mobile-nav"
+      aria-label="Main menu"
+      onCancel={() => setIsOpen(false)}
+      onClick={event => {
+        if (event.target === event.currentTarget) setIsOpen(false);
+      }}
+    >
+      <nav aria-label="Main">
+        <header>
+          Menu
+          <button type="button" aria-label="Close menu" onClick={() => setIsOpen(false)}>
+            <X size={22} />
+          </button>
+        </header>
+        {menus.map(({ id, icon: Icon, title, items }) => (
+          <section key={id}>
+            {items.length > 1 && <h2><Icon size={17} />{title}</h2>}
+            {items.map(item => (
+              <NavLink key={item.to} to={item.to} onClick={event => {
+                setIsOpen(false);
+                item.onClick?.(event);
+              }}>
+                {items.length === 1 && <Icon size={19} />}
+                {item.label}
+                <ChevronRight size={16} />
+              </NavLink>
+            ))}
+          </section>
+        ))}
+      </nav>
+    </dialog>
+  );
+}
 
 export default function Sidebar({ isOpen, setIsOpen }) {
   const location = useLocation();
@@ -19,7 +78,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     }
   }, [isOpen]);
 
-  const handleDashboardClick = () => {
+  const handleDashboardClick = useCallback(() => {
     clearDashboardReturnPoint();
     setHoveredMenuId(null);
     if (location.pathname !== '/dashboard') {
@@ -30,13 +89,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         container.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
-  };
-
-  // Dedicated standalone report routes that live under the Reports menu
-  const standaloneReportPaths = [
-    '/reports/tag-cleaning',
-    '/reports/stock-take'
-  ];
+  }, [location.pathname, navigate]);
 
   const menuConfig = useMemo(() => {
     const list = [];
@@ -177,10 +230,12 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     }
 
     return list;
-  }, [hasSection, hasDashboardAccess, location.pathname]);
+  }, [hasSection, hasDashboardAccess, handleDashboardClick]);
+
+  if (isOpen) return <MobileNavigation menus={menuConfig} setIsOpen={setIsOpen} />;
 
   return (
-    <aside className={`vmm-sidebar ${isOpen ? 'open' : ''}`}>
+    <aside className="vmm-sidebar">
       <DiwaliSidebarDecorations />
       <nav className="vmm-sidebar-nav">
         {menuConfig.map((menu) => {

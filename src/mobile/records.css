@@ -1,0 +1,511 @@
+/* Only the Overview scorecard and the four registration directories opt in. */
+.vmm-registration-list .ls-toolbar-top .ls-search-box { order: -1; }
+.vmm-registration-list .ls-toolbar-left .ls-entries-select {
+  order: -1;
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
+.vmm-dashboard-body .vmm-registration-list .ls-export-btn {
+  flex: none !important;
+  background: linear-gradient(to right, #0ea5e9 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 7px 14px !important;
+  min-height: 34px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.15) !important;
+}
+
+.vmm-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 10px 12px;
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.vmm-registration-list .vmm-record-list {
+  padding: 4px 0 8px;
+}
+
+/* Sort Pill Bar — aligned with VMM Blue #3B82F6 */
+.vmm-record-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.vmm-record-sort > span,
+.vmm-record-details dt,
+.vmm-record-actions > span,
+.vmm-record-metrics button span {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.vmm-record-sort :is(button, label) {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-family: inherit;
+  line-height: 1.25;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vmm-record-sort button[aria-pressed="true"] {
+  background: #3B82F6;
+  color: #ffffff;
+  border-color: #3B82F6;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25);
+}
+
+.vmm-record-sort select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.vmm-record-sort label:focus-within {
+  outline: 2px solid #3B82F6;
+  outline-offset: 1px;
+}
+
+.vmm-record-empty {
+  text-align: center;
+  padding: 28px 12px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  margin: 0;
+}
+
+/* Crisp Elevated VMM Record Cards */
+.vmm-record {
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.vmm-record.is-updated,
+.vmm-record.vmm-row-currently-editing {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  box-shadow: inset 3px 0 0 #10B981, 0 1px 3px rgba(16, 185, 129, 0.08);
+}
+
+.vmm-record-heading,
+.vmm-record-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vmm-record-heading h3,
+.vmm-record-store {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+.vmm-record-heading h3 > span {
+  color: #2563eb !important;
+  font-weight: inherit !important;
+}
+
+.vmm-record-heading h3 small {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+  margin-right: 6px;
+}
+
+.vmm-record-heading .vmm-status-dot::after { display: none; }
+
+.vmm-record-heading :is(.vmm-status-pill, .vmm-ov-status-pill) {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px !important;
+  min-height: 24px;
+  line-height: 1.2;
+}
+
+.vmm-record-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 10px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.vmm-record-details > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vmm-record-details .wide,
+.vmm-record-details > :only-child {
+  grid-column: 1 / -1;
+  order: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.vmm-record-details dd {
+  margin: 0;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.vmm-record-details .wide dd {
+  font-size: 12.5px;
+  text-align: right;
+  word-break: break-all;
+}
+
+.vmm-record-actions {
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+.vmm-record-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.vmm-dashboard-body .vmm-record-actions .vmm-table-action-btn.edit-icon {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  gap: 5px;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.vmm-record-actions .edit-icon::after { content: 'Edit'; }
+.vmm-record-actions .vmm-ios-toggle { width: 42px; height: 24px; padding: 2px; }
+.vmm-record-actions .vmm-ios-toggle::after { content: ''; position: absolute; inset: -9px 0; }
+.vmm-record-actions .vmm-ios-toggle-knob { width: 20px; height: 20px; }
+.vmm-record-actions .vmm-ios-toggle.active .vmm-ios-toggle-knob { transform: translateX(18px); }
+
+/* Mobile Scorecard Store Header */
+.vmm-record-store {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.vmm-record-store-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #3B82F6;
+  flex-shrink: 0;
+}
+
+.vmm-record-store-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vmm-record-store small {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #2563eb;
+  line-height: 1.2;
+}
+
+.vmm-record-store-name {
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.vmm-record button:disabled { cursor: default; opacity: 1; }
+.vmm-record svg { flex-shrink: 0; }
+
+.vmm-record-heading .vmm-ov-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 30px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.vmm-record-heading .vmm-ov-status-pill--green {
+  color: #059669;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.vmm-record-heading .vmm-ov-status-pill--red {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.vmm-record-heading .vmm-ov-status-pill--amber {
+  color: #b45309;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.vmm-dashboard-body .vmm-ov-scorecard-header {
+  border-bottom: none;
+  padding-bottom: 6px;
+}
+
+/* Uniform Semantic Metric Tiles */
+.vmm-record-metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+
+.vmm-record-metrics .vmm-metric-tile {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 6px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.vmm-record-metrics .vmm-metric-tile:nth-child(n+4) {
+  grid-column: span 3;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 7px 10px;
+  min-height: 36px;
+  font-size: 12.5px;
+}
+
+.vmm-record-metrics .vmm-metric-tile:nth-child(2n+4):last-child,
+.vmm-record-metrics .vmm-metric-tile:only-child {
+  grid-column: 1 / -1;
+}
+
+.vmm-record-metrics .vmm-metric-tile strong {
+  flex-shrink: 0;
+  max-width: 100%;
+  font-weight: 700;
+}
+
+.vmm-record-metrics .vmm-metric-tile.wide {
+  flex-wrap: wrap;
+}
+
+/* Semantic Metric Tier Colors matching VMM UI Standards (#3B82F6 / #EF5350 / #F59E0B / #10B981) */
+.vmm-record-metrics .vmm-metric-tile--blue {
+  background: #eff6ff;
+  border-color: #dbeafe;
+  color: #2563eb;
+}
+.vmm-record-metrics .vmm-metric-tile--red {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+.vmm-record-metrics .vmm-metric-tile--amber {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+.vmm-record-metrics .vmm-metric-tile--green {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #059669;
+}
+.vmm-record-metrics .vmm-metric-tile--neutral {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+.vmm-record-metrics .vmm-metric-tile:enabled:active {
+  filter: brightness(0.96);
+}
+
+/* Left-Accented WHY Banner — 1:1 with Desktop Overview WHY Cards */
+.vmm-record-reason {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  border-left-width: 3px;
+  background: #f8fafc;
+  text-align: left;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.vmm-record-reason--red {
+  background: #fef2f2;
+  border-color: #fecaca;
+  border-left-color: #EF5350;
+  color: #991b1b;
+}
+
+.vmm-record-reason--amber {
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left-color: #F59E0B;
+  color: #92400e;
+}
+
+.vmm-record-reason--green {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  border-left-color: #10B981;
+  color: #065f46;
+}
+
+.vmm-record-reason-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vmm-record-reason--red .vmm-record-reason-icon { color: #dc2626; }
+.vmm-record-reason--amber .vmm-record-reason-icon { color: #d97706; }
+.vmm-record-reason--green .vmm-record-reason-icon { color: #10B981; }
+
+.vmm-record-reason-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vmm-record-reason-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.vmm-record-reason b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+  white-space: nowrap;
+}
+
+@media (max-width: 374px) {
+  .vmm-dashboard-body .vmm-ov-scorecard-header { flex-wrap: nowrap; gap: 6px; }
+  .vmm-ov-scorecard-header .vmm-ov-header-text { gap: 3px; }
+  .vmm-ov-scorecard-header .vmm-ov-scorecard-title { font-size: 11px; }
+  .vmm-ov-scorecard-header .vmm-ov-excel-btn { flex-shrink: 0; padding-inline: 8px; }
+  .vmm-record-sort > span { display: none; }
+  .vmm-record-sort :is(button, label) { padding-inline: 8px; font-size: 11.5px; }
+  .vmm-record-metrics button span { font-size: 9px; }
+}

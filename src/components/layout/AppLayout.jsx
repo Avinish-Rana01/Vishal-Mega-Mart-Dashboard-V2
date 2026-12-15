@@ -156,14 +156,6 @@ export default function AppLayout({ children, headerProps = {}, mainClassName = 
           
           <Footer />
         </div>
-
-        {/* Mobile Overlay */}
-        {isSidebarOpen && (
-          <div 
-            className="vmm-sidebar-overlay" 
-            onClick={() => setIsSidebarOpen(false)}
-          />
-        )}
       </div>
     </AppLayoutContext.Provider>
   );

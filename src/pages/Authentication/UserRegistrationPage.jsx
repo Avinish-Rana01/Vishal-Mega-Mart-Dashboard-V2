@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Edit2, Eye, EyeOff, Power, Crown, UserPlus, Check, Bell, BellRing, BellOff } from 'lucide-react';
+import { Edit2, Eye, EyeOff, Crown, UserPlus, Bell, BellRing, BellOff } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
+import RegistrationList from './RegistrationList';
+import RegistrationSheet from './RegistrationSheet';
 import SearchableDropdown from '../../components/common/SearchableDropdown';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import ToastNotification from '../../components/common/ToastNotification';
@@ -38,6 +40,7 @@ export default function UserRegistrationPage() {
   const [emailId, setEmailId] = useState('');
   const [isEmailRequired, setIsEmailRequired] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [editingUserId, setEditingUserId] = useState(null);
   const [editTriggerAnim, setEditTriggerAnim] = useState(false);
   const usernameInputRef = useRef(null);
@@ -174,17 +177,6 @@ export default function UserRegistrationPage() {
     fetchUsers();
   }, [loadDropdowns, fetchUsers]);
 
-  // Keyboard shortcut: Escape cancels edit mode
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isEditing) {
-        resetForm();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isEditing]);
-
   // Sync edit mode state to document.body for sidebar green gradient transition
   useEffect(() => {
     if (isEditing) {
@@ -199,6 +191,8 @@ export default function UserRegistrationPage() {
 
   // Reset / Clear form
   const resetForm = () => {
+    setCreating(false);
+    setShowPassword(false);
     setUserName('');
     setPassword('');
     setUserType('');
@@ -233,7 +227,7 @@ export default function UserRegistrationPage() {
   };
 
   // Populate form for Edit Mode
-  const handleEditClick = (user) => {
+  const handleEditClick = useCallback((user) => {
     setIsEditing(true);
     setEditingUserId(user.User_ID ?? user.user_ID ?? user.id);
     setUserName(user.User_Name ?? user.user_Name ?? '');
@@ -269,8 +263,12 @@ export default function UserRegistrationPage() {
     setEditTriggerAnim(true);
     setTimeout(() => setEditTriggerAnim(false), 550);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    if (!window.matchMedia('(max-width: 767px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setAlert(null);
+    }
+  }, [storeOptions, warehouseOptions]);
 
   // Submit Handler (Create or Update)
   const handleSubmit = async (e) => {
@@ -643,7 +641,7 @@ export default function UserRegistrationPage() {
         );
       }
     }
-  ], []);
+  ], [handleEditClick]);
 
   const handleSortChange = (colKey, dir) => {
     setSortColumn(colKey);
@@ -681,7 +679,16 @@ export default function UserRegistrationPage() {
       )}
 
       {/* Top Search / Form Card (VMM Standard Design) */}
-      <div className={`report-search-card ${editTriggerAnim ? 'vmm-edit-shake-anim' : ''}`}>
+      <RegistrationSheet
+        entity="User" count={users.length}
+        creating={creating} setCreating={setCreating}
+        editing={isEditing} editingId={editingUserId}
+        values={[userName, password, userType, storeId, whId, emailId, isEmailRequired]}
+        busy={isSubmitting} alert={alert} setAlert={setAlert}
+        notice={bottomToast?.message}
+        onReset={resetForm} onSubmit={handleSubmit}
+        className={`report-search-card ${editTriggerAnim ? 'vmm-edit-shake-anim' : ''}`}
+      >
         <div className={`report-search-header ${isEditing ? 'vmm-edit-mode-header' : ''}`}>
           <span>
             {isEditing 
@@ -827,11 +834,12 @@ export default function UserRegistrationPage() {
             </div>
           </div>
         </form>
-      </div>
+      </RegistrationSheet>
 
       {/* Standard VMM ReportDataTableCard */}
       <div >
         <ReportDataTableCard
+          mobileList={{ component: RegistrationList, titleKey: 'User_Name' }}
           columns={columns}
           data={paginatedData}
           exportData={exportFormattedUsers}

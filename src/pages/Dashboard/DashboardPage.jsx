@@ -1,6 +1,8 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
+import { ListFilter } from 'lucide-react';
+import useMobileViewport from '../../hooks/useMobileViewport';
 import WorkInProgress from '../../components/common/WorkInProgress';
 import { useAuth } from '../../context/AuthContext';
 import { getDashboardReturnPoint, clearDashboardReturnPoint, getDashboardScrollContainer, useSessionState } from '../../utils/dashboardNavigationMemory';
@@ -216,6 +218,7 @@ let lastTabIndicatorRect = null;
 let pendingDashboardTab = null;
 
 export default function DashboardPage() {
+  const isMobile = useMobileViewport();
   const { hasSection } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -496,6 +499,18 @@ export default function DashboardPage() {
             }}
           />
         </div>
+        {isMobile && visibleTabs.length > 1 && (
+          <label className="vmm-section-picker">
+            <ListFilter size={21} aria-hidden="true" />
+            <select
+              aria-label="Jump to dashboard section"
+              value={activeTab}
+              onChange={event => handleTabSelect(event.target.value)}
+            >
+              {visibleTabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+            </select>
+          </label>
+        )}
       </nav>
 
       {/* Scrollable Content Below Fixed Tab Header (keeps vertical scrollbar below the tab bar) */}

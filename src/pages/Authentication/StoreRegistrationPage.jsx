@@ -1,8 +1,11 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import useMobileViewport from '../../hooks/useMobileViewport';
 import { useNavigate } from 'react-router-dom';
-import { Edit2, Power, Plus } from 'lucide-react';
+import { Edit2, Plus } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
+import RegistrationList from './RegistrationList';
+import RegistrationSheet from './RegistrationSheet';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import ToastNotification from '../../components/common/ToastNotification';
 import { SearchButton, ClearButton } from '../../components/common/ReportActionButton';
@@ -19,6 +22,7 @@ import './Authentication.css';
 
 export default function StoreRegistrationPage() {
   const navigate = useNavigate();
+  const mobile = useMobileViewport();
 
   // Form State
   const [storeCode, setStoreCode] = useState('');
@@ -30,6 +34,7 @@ export default function StoreRegistrationPage() {
   const [zfm, setZfm] = useState('');
   const [lp, setLp] = useState('');
   const [isEditing, setIsEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [editingStoreId, setEditingStoreId] = useState(null);
   const [editTriggerAnim, setEditTriggerAnim] = useState(false);
 
@@ -242,17 +247,6 @@ export default function StoreRegistrationPage() {
     ];
   }, [dropdownOptions.storeManagers, assignedManagersMap, isEditing, editingStoreId]);
 
-  // Keyboard shortcut: Escape cancels edit mode
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isEditing) {
-        resetForm();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isEditing]);
-
   // Sync edit mode state to document.body for sidebar green gradient transition
   useEffect(() => {
     if (isEditing) {
@@ -267,6 +261,7 @@ export default function StoreRegistrationPage() {
 
   // Reset / Clear form
   const resetForm = () => {
+    setCreating(false);
     setStoreCode('');
     setStoreName('');
     setState('');
@@ -298,7 +293,11 @@ export default function StoreRegistrationPage() {
     setEditTriggerAnim(true);
     setTimeout(() => setEditTriggerAnim(false), 550);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!window.matchMedia('(max-width: 767px)').matches) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setAlert(null);
+    }
   };
 
   // Submit Handler (Create or Update)
@@ -682,7 +681,15 @@ export default function StoreRegistrationPage() {
       <ToastNotification alert={alert} onClose={() => setAlert(null)} />
 
       {/* Top Search / Form Card (VMM Standard Design) */}
-      <div className={`report-search-card ${editTriggerAnim ? 'vmm-edit-shake-anim' : ''}`}>
+      <RegistrationSheet
+        entity="Store" count={stores.length}
+        creating={creating} setCreating={setCreating}
+        editing={isEditing} editingId={editingStoreId}
+        values={[storeCode, storeName, state, city, storeManager, areaManager, zfm, lp]}
+        busy={isSubmitting} alert={alert} setAlert={setAlert}
+        onReset={resetForm} onSubmit={handleSubmit}
+        className={`report-search-card ${editTriggerAnim ? 'vmm-edit-shake-anim' : ''}`}
+      >
         <div className={`report-search-header ${isEditing ? 'vmm-edit-mode-header' : ''}`}>
           <span>
             {isEditing 
@@ -694,6 +701,7 @@ export default function StoreRegistrationPage() {
         <form onSubmit={handleSubmit}>
           <div className="report-search-body report-search-body--stacked">
             {/* Row 1: Store Location Details */}
+            {mobile && <h3 className="reg-section-title">Store details</h3>}
             <div className="report-search-row">
               <div className="search-field">
                 <label>Store Code *</label>
@@ -747,6 +755,7 @@ export default function StoreRegistrationPage() {
             </div>
 
             {/* Row 2: Management Personnel */}
+            {mobile && <h3 className="reg-section-title">Management</h3>}
             <div className="report-search-row">
               <div className="search-field">
                 <label>Store Manager</label>
@@ -816,11 +825,12 @@ export default function StoreRegistrationPage() {
             </div>
           </div>
         </form>
-      </div>
+      </RegistrationSheet>
 
       {/* Standard VMM ReportDataTableCard */}
       <div>
         <ReportDataTableCard
+          mobileList={{ component: RegistrationList, titleKey: 'Store_Name' }}
           columns={columns}
           data={paginatedData}
           exportData={exportFormattedStores}

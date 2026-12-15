@@ -168,7 +168,7 @@ export default function StatCard({
   // 2. Active Card State with Ambient Shimmer / Hover Sheen
   return (
     <div
-      className={`group relative w-full rounded-2xl ${
+      className={`lp-stat-card group relative w-full rounded-2xl ${
         compact ? 'p-3 sm:p-3.5 xl:p-4 min-h-[78px] sm:min-h-[84px] xl:min-h-[90px]' : 'p-3.5 sm:p-4 xl:p-4.5 2xl:p-5 min-h-[82px] sm:min-h-[88px] xl:min-h-[96px] 2xl:min-h-[106px]'
       } overflow-hidden flex flex-col justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer ${currentTheme.cardBg} ${currentTheme.shadow} ${className}`}
     >
