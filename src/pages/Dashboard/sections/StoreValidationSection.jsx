@@ -275,7 +275,7 @@ export default function StoreValidationSection() {
 
   const [chartView, setChartView] = useSessionState('sv_chart_view', 'grouped');
   const [searchFilter, setSearchFilter] = useSessionState('sv_search_filter', '');
-  const [sortBy, setSortBy] = useSessionState('sv_sort_by', 'PENDING_DESC');
+  const [sortBy, setSortBy] = useSessionState('sv_sort_by', 'VALIDATED_DESC');
   const [tableSort, setTableSort] = useSessionState('sv_table_sort', 'PENDING_DESC');
 
   const handleStoreClick = useCallback((storeCode, rowDate) => {
