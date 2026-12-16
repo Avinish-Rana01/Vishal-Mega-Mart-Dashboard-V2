@@ -14,6 +14,8 @@ export default function LoginPage() {
   // Login State
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [requiresOtp, setRequiresOtp] = useState(false);
   
   // Forgot Password State
   const [forgotUsername, setForgotUsername] = useState('');
@@ -74,12 +76,21 @@ export default function LoginPage() {
       setErrors({ password: 'Password is required' });
       return;
     }
+    if (requiresOtp && otpCode.trim().length !== 6) {
+      setErrors({ otpCode: 'Please enter the 6-digit authenticator code' });
+      return;
+    }
 
     setIsLoading(true);
     setErrors({});
     setSuccessMsg('');
     try {
-      const response = await loginUser(username, password);
+      const response = await loginUser(username, password, requiresOtp ? otpCode.trim() : null);
+      if (response?.requiresOtp || response?.RequiresOtp) {
+        setRequiresOtp(true);
+        setSuccessMsg(response.message || response.Message || 'Enter the 6-digit code from your Authenticator app.');
+        return;
+      }
       login(response);
       const targetRoute = computeDefaultRoute(response);
       navigate(targetRoute, { replace: true });
@@ -89,6 +100,16 @@ export default function LoginPage() {
       const errorCode = errData?.errorCode || errData?.ErrorCode;
       const serverMsg = errData?.message || errData?.Message || '';
       const userType = (errData?.userType || errData?.UserType || '').trim();
+
+      if (errData?.requiresOtp || errData?.RequiresOtp || errorCode === 'OTP_REQUIRED' || errorCode === 'INVALID_OTP') {
+        setRequiresOtp(true);
+        if (errorCode === 'INVALID_OTP') {
+          setErrors({ otpCode: serverMsg || 'Invalid authenticator code. Please try again.' });
+        } else {
+          setSuccessMsg(serverMsg || 'Enter the 6-digit code from your Authenticator app.');
+        }
+        return;
+      }
 
       const isManagerialRole = ['store admin', 'zfm', 'area manager', 'lp', 'warehouse admin', 'wh admin'].includes(userType.toLowerCase());
       const isWarehouseRole = ['warehouse', 'warehouse user'].includes(userType.toLowerCase());
@@ -239,7 +260,13 @@ export default function LoginPage() {
                           className="login-input"
                           placeholder="Enter your username"
                           value={username}
-                          onChange={(e) => setUsername(e.target.value)}
+                          onChange={(e) => {
+                            setUsername(e.target.value);
+                            if (requiresOtp) {
+                              setRequiresOtp(false);
+                              setOtpCode('');
+                            }
+                          }}
                           onFocus={() => handleFocus('username')}
                         />
                       </div>
@@ -266,6 +293,28 @@ export default function LoginPage() {
                       {errors.password && <span className="login-error-text">{errors.password}</span>}
                     </div>
 
+                    {requiresOtp && (
+                      <div className="login-form-group">
+                        <div className="login-input-wrapper">
+                          <span className="login-input-wrapper-label">Authenticator Code</span>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={6}
+                            autoFocus
+                            className="login-input"
+                            placeholder="Enter 6-digit code"
+                            value={otpCode}
+                            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                            onFocus={() => handleFocus('otpCode')}
+                          />
+                          <ShieldCheck size={16} className="input-icon" style={{ cursor: 'default', color: '#3B82F6' }} />
+                        </div>
+                        {errors.otpCode && <span className="login-error-text">{errors.otpCode}</span>}
+                      </div>
+                    )}
+
                     {errors.form && <div className="login-error-text" style={{ marginBottom: '16px' }}>{errors.form}</div>}
                     
                     <div className="login-action-row" style={{ justifyContent: 'flex-end' }}>
@@ -273,7 +322,7 @@ export default function LoginPage() {
                         Forgot your password?
                       </button> */}
                       <button type="submit" className="login-btn" disabled={isLoading}>
-                        {isLoading ? 'Signing in...' : 'Sign in'}
+                        {isLoading ? (requiresOtp ? 'Verifying...' : 'Signing in...') : (requiresOtp ? 'Verify & Sign in' : 'Sign in')}
                       </button>
                     </div>
                     

@@ -2,11 +2,12 @@ import axios from 'axios';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
-export const loginUser = async (userName, password, signal) => {
-  const response = await axios.post(`${API_BASE}/api/Auth/login`, {
-    userName,
-    password
-  }, {
+export const loginUser = async (userName, password, otpCode = null, signal) => {
+  const payload = { userName, password };
+  if (otpCode) {
+    payload.otpCode = otpCode;
+  }
+  const response = await axios.post(`${API_BASE}/api/Auth/login`, payload, {
     headers: {
       'Accept': '*/*',
       'Content-Type': 'application/json'
