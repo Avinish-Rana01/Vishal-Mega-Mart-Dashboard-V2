@@ -1,21 +1,100 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, MotionConfig } from 'framer-motion';
 import { useAuth, computeDefaultRoute } from '../../context/AuthContext';
 import { APP_INFO } from '../../config/constants';
 import { loginUser, requestPasswordReset, changePassword } from '../../services/authService';
-import { Eye, EyeOff, ShieldCheck, ArrowLeft, Key, AlertTriangle, Store, Sparkles, X, ShieldAlert } from 'lucide-react';
+import { LoaderCircle, ArrowRight, UserRound, LockKeyhole, Eye, EyeOff, ShieldCheck, ArrowLeft, Key, AlertTriangle, Store, Sparkles, X, ShieldAlert } from 'lucide-react';
 import './LoginPage.css';
-import UnderDevelopmentPage from './UnderDevelopmentPage';
+import Storefront from './Storefront';
+
+function SignInBrand({ verifying }) {
+  return (
+    <div className="mart-brand">
+      <span key={verifying ? 'shield' : 'bags'} className="mart-emblem" data-verifying={verifying} aria-hidden="true">
+        <Sparkles size={20} strokeWidth={1.7} />
+      </span>
+    </div>
+  );
+}
+
+function SubmitButton({ loading, verifying = false }) {
+  const title = verifying ? 'Verify and sign in' : 'Sign in';
+  const pending = verifying ? 'Verifying…' : 'Signing in…';
+  return (
+    <button type="submit" className="login-btn" disabled={loading}>
+      {loading ? pending : title}
+      {loading ? <LoaderCircle className="mart-spinner" size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
+    </button>
+  );
+}
+
+// One native input supports keyboard editing, password managers and full-code paste.
+// The six cells underneath are only a visual aid.
+function AuthenticatorCode({ value, loading, error, onChange }) {
+  const input = useRef(null);
+  const [cursor, setCursor] = useState(0);
+
+  useEffect(() => {
+    if (error) input.current?.focus();
+  }, [error]);
+
+  return (
+    <div className="mart-code-field">
+      <label htmlFor="otpCode" className="login-input-wrapper-label">Authenticator code</label>
+      <div className="mart-code" data-invalid={!!error}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <span key={i} aria-hidden="true" className="mart-cell"
+            data-filled={i < value.length}
+            data-current={i === Math.min(cursor, value.length, 5)}
+          />
+        ))}
+        <input
+          ref={input}
+          id="otpCode"
+          name="otpCode"
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          enterKeyHint="done"
+          autoFocus
+          maxLength={6}
+          readOnly={loading}
+          value={value}
+          aria-invalid={!!error}
+          aria-describedby={error ? 'verify-hint verify-error' : 'verify-hint'}
+          onSelect={e => setCursor(e.currentTarget.selectionStart)}
+          onChange={e => {
+            const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+            setCursor(Math.min(digits.length, e.target.selectionStart));
+            onChange(digits);
+          }}
+          onPaste={e => {
+            const code = e.clipboardData.getData('text').replace(/[\s-]/g, '');
+            if (!loading && /^\d{6}$/.test(code)) {
+              e.preventDefault();
+              onChange(code);
+              setCursor(6);
+            }
+          }}
+        />
+      </div>
+      <div id="verify-error" role="alert" className="login-error-text">{error}</div>
+    </div>
+  );
+}
 
 export default function LoginPage() {
-  const [view, setView] = useState('login'); // 'login', 'forgot', 'change'
+  const [view, setView] = useState('login');
   
   // Login State
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [otpCode, setOtpCode] = useState('');
-  const [requiresOtp, setRequiresOtp] = useState(false);
+  const requiresOtp = view === 'verify';
+  const reduceMotion = useReducedMotion();
+  const usernameRef = useRef(null);
+  const passwordRef = useRef(null);
   
   // Forgot Password State
   const [forgotUsername, setForgotUsername] = useState('');
@@ -66,14 +145,40 @@ export default function LoginPage() {
     setErrors((prev) => ({ ...prev, [field]: '' }));
   };
 
+  const backToLogin = () => {
+    setOtpCode('');
+    setPassword('');
+    setShowPassword(false);
+    setErrors({});
+    setView('login');
+  };
+
+  // The login API can issue the challenge in a response or an error payload.
+  const handleChallenge = data => {
+    const code = data?.errorCode || data?.ErrorCode;
+    if (!data?.requiresOtp && !data?.RequiresOtp && code !== 'OTP_REQUIRED' && code !== 'INVALID_OTP') {
+      return false;
+    }
+    setShowPassword(false);
+    setView('verify');
+    setOtpCode('');
+    if (code === 'INVALID_OTP') {
+      setErrors({ otpCode: data.message || data.Message || 'Invalid code. Enter a new code from your app.' });
+    }
+    return true;
+  };
+
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     if (!username.trim()) {
       setErrors({ username: 'Please enter your email or username' });
+      usernameRef.current?.focus();
       return;
     }
     if (!password) {
       setErrors({ password: 'Password is required' });
+      passwordRef.current?.focus();
       return;
     }
     if (requiresOtp && otpCode.trim().length !== 6) {
@@ -86,30 +191,16 @@ export default function LoginPage() {
     setSuccessMsg('');
     try {
       const response = await loginUser(username, password, requiresOtp ? otpCode.trim() : null);
-      if (response?.requiresOtp || response?.RequiresOtp) {
-        setRequiresOtp(true);
-        setSuccessMsg(response.message || response.Message || 'Enter the 6-digit code from your Authenticator app.');
-        return;
-      }
+      if (handleChallenge(response)) return;
       login(response);
       const targetRoute = computeDefaultRoute(response);
       navigate(targetRoute, { replace: true });
     } catch (err) {
-      console.error('Login failed', err);
       const errData = err.response?.data;
+      if (handleChallenge(errData)) return;
       const errorCode = errData?.errorCode || errData?.ErrorCode;
       const serverMsg = errData?.message || errData?.Message || '';
       const userType = (errData?.userType || errData?.UserType || '').trim();
-
-      if (errData?.requiresOtp || errData?.RequiresOtp || errorCode === 'OTP_REQUIRED' || errorCode === 'INVALID_OTP') {
-        setRequiresOtp(true);
-        if (errorCode === 'INVALID_OTP') {
-          setErrors({ otpCode: serverMsg || 'Invalid authenticator code. Please try again.' });
-        } else {
-          setSuccessMsg(serverMsg || 'Enter the 6-digit code from your Authenticator app.');
-        }
-        return;
-      }
 
       const isManagerialRole = ['store admin', 'zfm', 'area manager', 'lp', 'warehouse admin', 'wh admin'].includes(userType.toLowerCase());
       const isWarehouseRole = ['warehouse', 'warehouse user'].includes(userType.toLowerCase());
@@ -139,7 +230,10 @@ export default function LoginPage() {
           buttonText: 'Got It, Thanks'
         });
       } else {
-        setErrors({ form: serverMsg || 'Invalid username or password. Please try again.' });
+        const fallback = err.response
+          ? 'Invalid username or password. Please try again.'
+          : 'Unable to connect. Check your connection and try again.';
+        setErrors({ form: serverMsg || fallback });
       }
     } finally {
       setIsLoading(false);
@@ -158,7 +252,7 @@ export default function LoginPage() {
       await requestPasswordReset(forgotUsername);
       setSuccessMsg('A password reset link has been sent.');
       setTimeout(() => setView('login'), 3000);
-    } catch (err) {
+    } catch {
       setErrors({ form: 'Failed to request password reset.' });
     } finally {
       setIsLoading(false);
@@ -181,7 +275,7 @@ export default function LoginPage() {
       setOldPassword('');
       setNewPassword('');
       setTimeout(() => setView('login'), 1200);
-    } catch (err) {
+    } catch {
       setErrors({ form: 'Failed to change password.' });
     } finally {
       setIsLoading(false);
@@ -189,157 +283,132 @@ export default function LoginPage() {
   };
 
   const formVariants = {
-    hidden: { opacity: 0, x: -20, scale: 0.95 },
-    visible: { opacity: 1, x: 0, scale: 1, transition: { duration: 0.4, ease: "easeOut" } },
-    exit: { opacity: 0, x: 20, scale: 0.95, transition: { duration: 0.3, ease: "easeIn" } }
+    hidden: { opacity: 0, x: reduceMotion ? 0 : (requiresOtp ? 18 : -12) },
+    visible: { opacity: 1, x: 0, transition: { duration: reduceMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] } },
+    exit: { opacity: 0, x: reduceMotion ? 0 : (requiresOtp ? 12 : -12), transition: { duration: reduceMotion ? 0 : 0.16 } }
   };
 
-  // ==========================================
-  // DEPLOYMENT TOGGLE
-  // Uncomment the line below to show the "Under Development" page in production
-  // return <UnderDevelopmentPage />;
-  // ==========================================
-
-    return (
+  return (
+    <MotionConfig reducedMotion="user">
       <div className="login-page-container">
-        {/* Left Panel */}
-        <div className="login-left-panel">
-          <div className="login-vertical-text-container">
-            <div className="login-vertical-text">SIGN IN</div>
-          </div>
-        </div>
-
-        {/* Right Panel */}
-        <div className="login-right-panel">
+        <Storefront verifying={requiresOtp} />
+        <main className="login-right-panel">
           <div className="login-form-container">
-            
-            {/* Static Logo Above Animated Forms */}
-            <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-              <img 
-                src="/assets/images/vishal_mega_mart.png" 
-                alt="Vishal Mega Mart Logo" 
-                style={{ maxWidth: '360px', height: 'auto' }} 
-              />
-            </div>
-
-            <AnimatePresence mode="wait">
+            <SignInBrand verifying={requiresOtp} />
+            <AnimatePresence initial={false} mode="wait">
               {view === 'login' && (
-                <motion.div key="login" variants={formVariants} initial="hidden" animate="visible" exit="exit">
-                  <div className="login-title-header">Sign <span>in</span></div>
-                  <p className="login-subtitle" style={{ marginBottom: successMsg ? '16px' : '24px', color: '#666' }}>Welcome back! Please enter your details.</p>
-                  
-                  {successMsg && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        padding: '12px 14px',
-                        backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                        border: '1px solid #10B981',
-                        borderRadius: '8px',
-                        color: '#10B981',
-                        fontSize: '13px',
-                        fontWeight: '500',
-                        marginBottom: '20px'
-                      }}
-                    >
-                      <ShieldCheck size={18} style={{ flexShrink: 0, color: '#10B981' }} />
-                      <span>{successMsg}</span>
-                    </motion.div>
-                  )}
+                <motion.form key="login" className="mart-stage" variants={formVariants} initial="hidden" animate="visible" exit="exit"
+                  noValidate onSubmit={handleLoginSubmit} aria-labelledby="login-title" aria-busy={isLoading}>
+                  <h1 className="login-title-header" id="login-title">
+                    Welcome back <span className="mart-wave" aria-hidden="true">👋</span>
+                  </h1>
+                  <p className="login-subtitle">Sign in to your Vishal Mega Mart account.</p>
 
-                  <form onSubmit={handleLoginSubmit}>
-                    <div className="login-form-group">
+                  <div className="mart-form-body">
+                    {successMsg && (
+                      <div className="mart-success" role="status">
+                        <ShieldCheck size={18} aria-hidden="true" />
+                        {successMsg}
+                      </div>
+                    )}
+
+                    <div className="login-form-group mart-enter-item">
                       <div className="login-input-wrapper">
-                        <span className="login-input-wrapper-label">User Name</span>
-                        <input
+                        <label className="login-input-wrapper-label" htmlFor="username">Username</label>
+                        <UserRound className="mart-field-icon" size={16} aria-hidden="true" />
+                        <input ref={usernameRef} id="username" name="username" autoComplete="username"
                           type="text"
+                          required
                           className="login-input"
                           placeholder="Enter your username"
                           value={username}
-                          onChange={(e) => {
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          enterKeyHint="next"
+                          readOnly={isLoading}
+                          aria-invalid={!!errors.username}
+                          aria-describedby={errors.username ? 'username-error' : undefined}
+                          onChange={e => {
                             setUsername(e.target.value);
-                            if (requiresOtp) {
-                              setRequiresOtp(false);
-                              setOtpCode('');
-                            }
+                            if (errors.username) handleFocus('username');
                           }}
                           onFocus={() => handleFocus('username')}
                         />
                       </div>
-                      {errors.username && <span className="login-error-text">{errors.username}</span>}
+                      {errors.username && <span id="username-error" role="alert" className="login-error-text">{errors.username}</span>}
                     </div>
 
-                    <div className="login-form-group">
+                    <div className="login-form-group mart-enter-item">
                       <div className="login-input-wrapper">
-                        <span className="login-input-wrapper-label">Password</span>
-                        <input
-                          type={showPassword ? "text" : "password"}
+                        <label className="login-input-wrapper-label" htmlFor="password">Password</label>
+                        <LockKeyhole className="mart-field-icon" size={16} aria-hidden="true" />
+                        <input ref={passwordRef} id="password" name="password" autoComplete="current-password"
+                          type={showPassword ? 'text' : 'password'}
+                          required
                           className="login-input"
-                          placeholder="***************"
+                          placeholder="Enter your password"
+                          autoFocus={Boolean(username)}
+                          enterKeyHint="done"
                           value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          readOnly={isLoading}
+                          aria-invalid={!!errors.password}
+                          aria-describedby={errors.password ? 'password-error' : undefined}
+                          onChange={e => {
+                            setPassword(e.target.value);
+                            if (errors.password) handleFocus('password');
+                          }}
                           onFocus={() => handleFocus('password')}
                         />
-                        {showPassword ? (
-                          <EyeOff size={16} className="input-icon" onClick={() => setShowPassword(false)} />
-                        ) : (
-                          <Eye size={16} className="input-icon" onClick={() => setShowPassword(true)} />
-                        )}
+                        <button className="mart-eye" type="button" aria-pressed={showPassword} aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)}>
+                          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
                       </div>
-                      {errors.password && <span className="login-error-text">{errors.password}</span>}
+                      {errors.password && <span id="password-error" role="alert" className="login-error-text">{errors.password}</span>}
                     </div>
 
-                    {requiresOtp && (
-                      <div className="login-form-group">
-                        <div className="login-input-wrapper">
-                          <span className="login-input-wrapper-label">Authenticator Code</span>
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            maxLength={6}
-                            autoFocus
-                            className="login-input"
-                            placeholder="Enter 6-digit code"
-                            value={otpCode}
-                            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                            onFocus={() => handleFocus('otpCode')}
-                          />
-                          <ShieldCheck size={16} className="input-icon" style={{ cursor: 'default', color: '#3B82F6' }} />
-                        </div>
-                        {errors.otpCode && <span className="login-error-text">{errors.otpCode}</span>}
-                      </div>
-                    )}
-
-                    {errors.form && <div className="login-error-text" style={{ marginBottom: '16px' }}>{errors.form}</div>}
-                    
-                    <div className="login-action-row" style={{ justifyContent: 'flex-end' }}>
-                      {/* <button type="button" className="login-link" onClick={() => setView('forgot')}>
-                        Forgot your password?
-                      </button> */}
-                      <button type="submit" className="login-btn" disabled={isLoading}>
-                        {isLoading ? (requiresOtp ? 'Verifying...' : 'Signing in...') : (requiresOtp ? 'Verify & Sign in' : 'Sign in')}
-                      </button>
+                    {errors.form && <div role="alert" className="login-error-text">{errors.form}</div>}
+                    <div className="login-action-row mart-enter-item">
+                      <SubmitButton loading={isLoading} />
                     </div>
-                    
-                    {/* <div className="login-footer-text" style={{ marginTop: '24px', fontSize: '11px' }}>
-                      <button type="button" className="login-link" style={{ fontSize: '11px' }} onClick={() => setView('change')}>
-                        Need to change your password?
-                      </button>
-                    </div> */}
-                  </form>
-                </motion.div>
+                    <p className="mart-auth-note mart-enter-item">
+                      <LockKeyhole size={12} aria-hidden="true" />
+                      Authorized personnel only · Role-based access
+                    </p>
+                  </div>
+                </motion.form>
+              )}
+
+              {requiresOtp && (
+                <motion.form key="verify" className="mart-stage" variants={formVariants} initial="hidden" animate="visible" exit="exit"
+                  onSubmit={handleLoginSubmit} aria-labelledby="verify-title" aria-busy={isLoading}>
+                  <h1 className="login-title-header" id="verify-title">Verify your identity</h1>
+                  <p className="login-subtitle" id="verify-hint">
+                    Enter the 6-digit code from your authenticator app for <strong>{username.trim()}</strong>.
+                  </p>
+                  <div className="mart-form-body">
+                    <AuthenticatorCode
+                      value={otpCode}
+                      loading={isLoading}
+                      error={errors.otpCode || errors.form}
+                      onChange={code => {
+                        setOtpCode(code);
+                        if (errors.otpCode || errors.form) setErrors({});
+                      }}
+                    />
+                    <SubmitButton loading={isLoading} verifying />
+                    <button className="mart-back" type="button" disabled={isLoading} onClick={backToLogin}>
+                      <ArrowLeft size={16} aria-hidden="true" /> Back to sign in
+                    </button>
+                  </div>
+                </motion.form>
               )}
 
               {view === 'forgot' && (
-                <motion.div key="forgot" variants={formVariants} initial="hidden" animate="visible" exit="exit">
+                <motion.div key="forgot" className="mart-stage" variants={formVariants} initial="hidden" animate="visible" exit="exit">
                   <div className="login-title-header">Reset <span>Password</span></div>
                   
-                  <form onSubmit={handleForgotSubmit}>
+                  <form className="mart-form-body" onSubmit={handleForgotSubmit}>
                     <div className="login-form-group">
                       <div className="login-input-wrapper">
                         <span className="login-input-wrapper-label">Email / User Name</span>
@@ -353,10 +422,10 @@ export default function LoginPage() {
                         />
                         <ShieldCheck size={16} className="input-icon" />
                       </div>
-                      {errors.forgotUsername && <span className="login-error-text">{errors.forgotUsername}</span>}
+                      {errors.forgotUsername && <span role="alert" className="login-error-text">{errors.forgotUsername}</span>}
                     </div>
 
-                    {errors.form && <div className="login-error-text" style={{ marginBottom: '16px' }}>{errors.form}</div>}
+                    {errors.form && <div role="alert" className="login-error-text" style={{ marginBottom: '16px' }}>{errors.form}</div>}
                     {successMsg && <div style={{ color: '#10B981', fontSize: '13px', marginBottom: '16px' }}>{successMsg}</div>}
                     
                     <div className="login-action-row" style={{ justifyContent: 'flex-end' }}>
@@ -375,10 +444,10 @@ export default function LoginPage() {
               )}
 
               {view === 'change' && (
-                <motion.div key="change" variants={formVariants} initial="hidden" animate="visible" exit="exit">
+                <motion.div key="change" className="mart-stage" variants={formVariants} initial="hidden" animate="visible" exit="exit">
                   <div className="login-title-header">Change <span>Password</span></div>
                   
-                  <form onSubmit={handleChangePassSubmit}>
+                  <form className="mart-form-body" onSubmit={handleChangePassSubmit}>
                     <div className="login-form-group">
                       <div className="login-input-wrapper">
                         <span className="login-input-wrapper-label">Email / User Name</span>
@@ -427,7 +496,7 @@ export default function LoginPage() {
                       </div>
                     </div>
 
-                    {errors.form && <div className="login-error-text" style={{ marginBottom: '16px' }}>{errors.form}</div>}
+                    {errors.form && <div role="alert" className="login-error-text" style={{ marginBottom: '16px' }}>{errors.form}</div>}
                     {successMsg && <div style={{ color: '#10B981', fontSize: '13px', marginBottom: '16px' }}>{successMsg}</div>}
                     
                     <div className="login-action-row" style={{ justifyContent: 'flex-end' }}>
@@ -448,16 +517,15 @@ export default function LoginPage() {
           </div>
           
           {/* Footer */}
-          <div className="login-footer-container">
-            <span>Copyright &copy; {APP_INFO.DEFAULT_YEAR} | V {APP_INFO.VERSION} | {APP_INFO.COMPANY} | Designed & Developed by</span>
-            <img 
-              src="/assets/images/vyapti_logo.png" 
-              alt="Vyapti Logo" 
-              className="login-footer-logo"
-            />
-          </div>
+          <footer className="login-footer-container">
+            <span className="login-footer-copy">&copy; {APP_INFO.DEFAULT_YEAR} {APP_INFO.COMPANY} · v{APP_INFO.VERSION}</span>
+            <span className="mart-credit">
+              <span className="mart-credit-label">Developed by</span>{' '}
+              <img src="/assets/images/vyapti_logo.png" alt="TeCMi Vyapti" className="login-footer-logo" />
+            </span>
+          </footer>
 
-        </div>
+        </main>
 
         {/* Animated Auth Status Modal (Warning for Deactivated, Welcome for Unassigned) */}
         <AnimatePresence>
@@ -538,5 +606,6 @@ export default function LoginPage() {
         </AnimatePresence>
 
       </div>
-    );
+    </MotionConfig>
+  );
 }

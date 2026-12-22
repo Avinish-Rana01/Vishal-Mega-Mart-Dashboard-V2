@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { liveStockSocket } from '../services/liveStockSocket';
 
 const AuthContext = createContext();
@@ -84,7 +84,12 @@ export const AuthProvider = ({ children }) => {
   const [allowedSections, setAllowedSections] = useState([]);
   const [redirectPage, setRedirectPage] = useState(null);
   const [requirePasswordChange, setRequirePasswordChange] = useState(false);
+  const [showLoginReveal, setShowLoginReveal] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  const consumeLoginReveal = useCallback(() => {
+    setShowLoginReveal(false);
+  }, []);
 
   const logout = () => {
     try {
@@ -92,6 +97,7 @@ export const AuthProvider = ({ children }) => {
     } catch (e) {
       // ignore
     }
+    setShowLoginReveal(false);
     setLoggedInUser(null);
     setUserId(null);
     setUserRole(null);
@@ -169,7 +175,7 @@ export const AuthProvider = ({ children }) => {
     return () => clearInterval(interval);
   }, [isLoggedIn]);
 
-  const login = (userData) => {
+  const login = (userData, options = {}) => {
     const username = userData?.userName || userData?.username || (typeof userData === 'string' ? userData : 'Admin');
     const uid = userData?.userID ?? userData?.userId ?? userData?.UserID ?? userData?.User_Id ?? userData?.USER_ID ?? userData?.user_id ?? userData?.id ?? userData?.Id;
     const role = userData?.userRole ?? userData?.UserRole ?? userData?.userType ?? userData?.UserType ?? userData?.User_Type ?? userData?.role ?? userData?.Role ?? null;
@@ -192,6 +198,7 @@ export const AuthProvider = ({ children }) => {
     setAllowedSections(Array.isArray(sections) ? sections : []);
     setRedirectPage(rPage);
     setRequirePasswordChange(reqChange);
+    setShowLoginReveal(!reqChange && options.withReveal !== false);
 
     setIsLoggedIn(true);
     const sessionPayload = typeof userData === 'object' && userData !== null
@@ -306,6 +313,8 @@ export const AuthProvider = ({ children }) => {
     allowedSections,
     redirectPage,
     requirePasswordChange,
+    showLoginReveal,
+    consumeLoginReveal,
     markPasswordChanged,
     hasSection,
     hasDashboardAccess,

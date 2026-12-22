@@ -170,6 +170,8 @@ export default function Header({
             <img
               src={vmmLogoIcon}
               alt="Vishal Mega Mart logo"
+              width="288"
+              height="308"
               className="vmm-brand-logo-icon"
             />
             <h1 className="vmm-brand-title" style={{

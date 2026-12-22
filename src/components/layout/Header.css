@@ -77,6 +77,14 @@
   display: block;
 }
 
+html[data-vmm-reveal-docking="true"] .vmm-brand-logo-icon {
+  opacity: 0;
+}
+
+main.vmm-dashboard-body:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .vmm-brand-title {
   font-size: clamp(13px, 4vw, 18px);
   font-weight: 700;

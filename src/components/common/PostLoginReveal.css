@@ -1,0 +1,265 @@
+/* Registered lengths so radial iris masks interpolate cleanly at 60/120fps */
+@property --vmm-iris-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: -20px;
+}
+
+@property --vmm-frost-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: -20px;
+}
+
+.vmm-reveal-overlay {
+  --vmm-fly-dx: -42vw;
+  --vmm-fly-dy: -44vh;
+  --vmm-fly-scale: 0.22;
+  --vmm-dock-x: 96px;
+  --vmm-dock-y: 26px;
+  --vmm-iris-max: 1900px;
+  --vmm-start-h: clamp(120px, 14vw, 156px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: auto;
+  contain: layout style;
+}
+
+.vmm-reveal-overlay.is-interactive {
+  pointer-events: none;
+}
+
+/* Layer 1: Subtle soft frosted ring trailing behind the radial iris opening */
+.vmm-reveal-iris-frost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(242, 246, 255, 0.14);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--vmm-dock-x) var(--vmm-dock-y),
+    transparent calc(var(--vmm-frost-r) - 150px),
+    rgba(0, 0, 0, 0.5) calc(var(--vmm-frost-r) - 65px),
+    #000 var(--vmm-frost-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--vmm-dock-x) var(--vmm-dock-y),
+    transparent calc(var(--vmm-frost-r) - 150px),
+    rgba(0, 0, 0, 0.5) calc(var(--vmm-frost-r) - 65px),
+    #000 var(--vmm-frost-r)
+  );
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+.vmm-reveal-overlay.is-playing .vmm-reveal-iris-frost {
+  animation: vmm-iris-frost-open 3.25s forwards;
+}
+
+/* Layer 2: Solid Login pastel backdrop opening radially from (dockX, dockY) toward Bottom-Right */
+.vmm-reveal-iris-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 52% at 88% 18%, rgba(186, 209, 255, 0.72), transparent 72%),
+    radial-gradient(ellipse 42% 48% at 96% 84%, rgba(255, 205, 232, 0.68), transparent 70%),
+    radial-gradient(ellipse 38% 42% at 58% 68%, rgba(255, 224, 186, 0.50), transparent 70%),
+    radial-gradient(ellipse 44% 50% at 52% 98%, rgba(196, 218, 255, 0.62), transparent 72%),
+    #f2f6ff;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--vmm-dock-x) var(--vmm-dock-y),
+    transparent calc(var(--vmm-iris-r) - 130px),
+    rgba(0, 0, 0, 0.55) calc(var(--vmm-iris-r) - 55px),
+    #000 var(--vmm-iris-r)
+  );
+  mask-image: radial-gradient(
+    circle at var(--vmm-dock-x) var(--vmm-dock-y),
+    transparent calc(var(--vmm-iris-r) - 130px),
+    rgba(0, 0, 0, 0.55) calc(var(--vmm-iris-r) - 55px),
+    #000 var(--vmm-iris-r)
+  );
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+.vmm-reveal-overlay.is-playing .vmm-reveal-iris-veil {
+  animation: vmm-iris-veil-open 3.25s forwards;
+}
+
+/* Soft brand aura right behind the center splash logo */
+.vmm-reveal-center-aura {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(220px, 28vw, 340px);
+  aspect-ratio: 1;
+  z-index: 3;
+  border-radius: 50%;
+  transform: translate3d(-50%, -50%, 0) scale(0.65);
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(59, 130, 246, 0.22) 0%,
+    rgba(235, 0, 139, 0.12) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.vmm-reveal-overlay.is-playing .vmm-reveal-center-aura {
+  animation: vmm-center-aura 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle radial spark pulse right where the logo snaps into Header */
+.vmm-reveal-dock-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  margin-top: -25px;
+  z-index: 4;
+  border-radius: 50%;
+  border: 2px solid rgba(59, 130, 246, 0.48);
+  box-shadow: 0 0 18px rgba(235, 0, 139, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(var(--vmm-dock-x), var(--vmm-dock-y), 0) scale(0.45);
+  will-change: transform, opacity;
+}
+.vmm-reveal-overlay.is-playing .vmm-reveal-dock-ring {
+  animation: vmm-dock-pulse 0.78s 1.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Crisp SVG VMM emblem: center emerge -> hold -> FLIP glide -> header dock */
+.vmm-reveal-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: var(--vmm-start-h);
+  width: calc(var(--vmm-start-h) * 288 / 308);
+  margin-left: calc(var(--vmm-start-h) * -144 / 308);
+  margin-top: calc(var(--vmm-start-h) * -0.5);
+  z-index: 5;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.72);
+  transform-origin: center center;
+  filter: drop-shadow(0 18px 36px rgba(8, 120, 177, 0.24));
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.vmm-reveal-overlay.is-playing .vmm-reveal-logo {
+  animation: vmm-logo-flight 3.25s forwards;
+}
+
+@keyframes vmm-logo-flight {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.72);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  14% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.03);
+    animation-timing-function: ease-out;
+  }
+  29% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    animation-timing-function: cubic-bezier(0.48, 0.04, 0.16, 1);
+  }
+  54% {
+    opacity: 1;
+    transform: translate3d(var(--vmm-fly-dx), var(--vmm-fly-dy), 0) scale(var(--vmm-fly-scale));
+    filter: drop-shadow(0 0 0 transparent);
+    animation-timing-function: ease-out;
+  }
+  59% {
+    opacity: 0;
+    transform: translate3d(var(--vmm-fly-dx), var(--vmm-fly-dy), 0) scale(var(--vmm-fly-scale));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--vmm-fly-dx), var(--vmm-fly-dy), 0) scale(var(--vmm-fly-scale));
+  }
+}
+
+@keyframes vmm-center-aura {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.65);
+  }
+  32% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.35);
+  }
+}
+
+@keyframes vmm-dock-pulse {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--vmm-dock-x), var(--vmm-dock-y), 0) scale(0.45);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--vmm-dock-x), var(--vmm-dock-y), 0) scale(1.75);
+  }
+}
+
+/* Circular iris opens outward from exact docked logo (dockX, dockY) toward Bottom-Right */
+@keyframes vmm-iris-veil-open {
+  0%, 52% {
+    opacity: 1;
+    --vmm-iris-r: -20px;
+    animation-timing-function: cubic-bezier(0.22, 0.56, 0.24, 1);
+  }
+  91% {
+    opacity: 1;
+    --vmm-iris-r: var(--vmm-iris-max);
+  }
+  98%, 100% {
+    opacity: 0;
+    --vmm-iris-r: var(--vmm-iris-max);
+  }
+}
+
+/* Trailing soft blur clears concentrically right behind the iris opening */
+@keyframes vmm-iris-frost-open {
+  0%, 50% {
+    opacity: 0;
+    --vmm-frost-r: -20px;
+  }
+  53% {
+    opacity: 1;
+    --vmm-frost-r: -20px;
+    animation-timing-function: cubic-bezier(0.22, 0.52, 0.22, 1);
+  }
+  94% {
+    opacity: 1;
+    --vmm-frost-r: var(--vmm-iris-max);
+  }
+  100% {
+    opacity: 0;
+    --vmm-frost-r: var(--vmm-iris-max);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vmm-reveal-overlay {
+    display: none;
+  }
+}

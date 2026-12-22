@@ -3,6 +3,8 @@ import { useLocation, Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import Footer from './Footer';
+import PostLoginReveal from '../common/PostLoginReveal';
+import { useAuth } from '../../context/AuthContext';
 import { saveDashboardReturnPoint, getDashboardReturnPoint } from '../../utils/dashboardNavigationMemory';
 
 const AppLayoutContext = createContext(false);
@@ -66,6 +68,7 @@ function getBreadcrumb(pathname) {
  */
 export default function AppLayout({ children, headerProps = {}, mainClassName = "" }) {
   const isInsideLayout = useContext(AppLayoutContext);
+  const { showLoginReveal, consumeLoginReveal } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
 
@@ -152,12 +155,13 @@ export default function AppLayout({ children, headerProps = {}, mainClassName = 
             {...headerProps} 
           />
           
-          <main className={`vmm-dashboard-body ${mainClassName}`.trim()}>
+          <main tabIndex={-1} className={`vmm-dashboard-body ${mainClassName}`.trim()}>
             {children || <Outlet />}
           </main>
           
           <Footer />
         </div>
+        {showLoginReveal && <PostLoginReveal onComplete={consumeLoginReveal} />}
       </div>
     </AppLayoutContext.Provider>
   );
