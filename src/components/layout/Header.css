@@ -141,23 +141,49 @@
   box-shadow: 0 6px 14px rgba(59, 130, 246, 0.3);
 }
 
-.btn-back {
-  background: #f87171;
-  color: white;
-  border: none;
-  width: 30px;
+.vmm-top-header .btn-back {
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  width: auto;
   height: 30px;
-  border-radius: 8px;
+  padding: 0 12px 0 9px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.2s;
+  gap: 5px;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
-.btn-back:hover {
-  opacity: 0.9;
+.vmm-top-header .btn-back-icon {
+  color: #3B82F6;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.vmm-top-header .btn-back:hover {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3B82F6 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.28);
+}
+
+.vmm-top-header .btn-back:hover .btn-back-icon {
+  color: #ffffff;
+  transform: translateX(-2px);
+}
+
+.vmm-top-header .btn-back:active {
+  transform: translateY(0) scale(0.97);
 }
 
 /* Mobile Menu Button - hidden by default on desktop */

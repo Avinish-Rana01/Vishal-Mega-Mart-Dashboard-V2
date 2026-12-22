@@ -203,14 +203,28 @@ export default function Header({
         <div className="vmm-header-user" ref={dropdownRef} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '12px', zIndex: 1001 }}>
           {showBackButton && (
             <button
+              type="button"
               className="btn-back"
               onClick={() => navigate(hasDashboardAccess ? '/dashboard' : getDefaultRoute())}
-              title="Back to Dashboard"
-              style={{
-                background: '#f87171', color: '#fff', border: 'none', borderRadius: '8px', padding: '6px 10px', cursor: 'pointer'
-              }}
+              aria-label="Back to Dashboard"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              <svg
+                className="btn-back-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+              </svg>
+              <span className="btn-back-label">Back</span>
             </button>
           )}
           <button
