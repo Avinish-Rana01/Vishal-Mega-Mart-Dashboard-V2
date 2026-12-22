@@ -1,0 +1,22 @@
+.vmm-kpi2-host {
+  display: flex;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+}
+
+.vmm-kpi2-host .lp-stat-card {
+  cursor: inherit;
+  height: 100%;
+}
+
+.vmm-kpi2-host .lp-stat-card h4 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Some section icon helpers use hardcoded 24x24 SVGs without viewBox or prop forwarding. */
+.vmm-kpi2-host .lp-stat-card > div:last-child svg:not([viewBox]) {
+  transform: scale(1.55);
+  transform-origin: bottom right;
+}

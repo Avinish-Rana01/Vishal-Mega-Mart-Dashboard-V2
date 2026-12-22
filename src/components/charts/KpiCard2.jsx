@@ -1,109 +1,108 @@
 import React, { useMemo } from 'react';
+import StatCard from '../../modules/loss-prevention/components/common/StatCard';
+import '../../modules/loss-prevention/lossPrevention.css';
+import './KpiCard2.css';
 
-let currentHue = 0.5; // Start at a specific hue for determinism
-const GOLDEN_RATIO_CONJUGATE = 0.618033988749895;
-const colorMap = new Map();
+const SUPPORTED_VARIANTS = ['blue', 'green', 'purple', 'amber', 'gray', 'rose'];
 
-function getCardColor(title) {
-  if (!title) return { border: '#5ea6f1', bg: '#f9f9fb', iconBg: '#e0f2fe' };
-  if (colorMap.has(title)) return colorMap.get(title);
+const BADGE_VARIANT_MAP = {
+  success: 'green',
+  warning: 'amber',
+  danger: 'rose',
+  info: 'blue',
+  purple: 'purple',
+};
 
-  // Generate a mathematically unique hue using the golden ratio sequence
-  currentHue += GOLDEN_RATIO_CONJUGATE;
-  currentHue %= 1; 
+const DEFAULT_TITLE_VARIANT_MAP = {
+  'stores reported': 'gray',
+  'total dpos sale': 'gray',
+  'total sap stock': 'gray',
+  'total tags': 'gray',
+  'total expected qty': 'gray',
+  'total void qty': 'gray',
+  'counted today': 'green',
+  'total rfid scanned': 'green',
+  'average encoding / hour': 'green',
+  'avg duration': 'blue',
+  'peak encoding hour': 'blue',
+  'longest audit': 'amber',
+  'peak hour volume': 'amber',
+  'in progress': 'purple',
+  'tags encoded': 'purple',
+  'rfid sales share': 'purple',
+};
 
-  const h = Math.floor(currentHue * 360);
+/**
+ * Resolves a pastel StatCard variant from an explicit variant, legacy badgeVariant,
+ * semantic card title, or a deterministic title hash.
+ */
+function resolveCardVariant(variant, badgeVariant, title) {
+  if (typeof variant === 'string') {
+    const normalizedVariant = variant.trim().toLowerCase();
+    if (SUPPORTED_VARIANTS.includes(normalizedVariant)) {
+      return normalizedVariant;
+    }
+  }
 
-  const color = {
-    border: `hsl(${h}, 85%, 55%)`,
-    bg: `hsl(${h}, 85%, 96%)`,
-    iconBg: `hsl(${h}, 85%, 90%)`
-  };
+  if (typeof badgeVariant === 'string') {
+    const normalizedBadge = badgeVariant.trim().toLowerCase();
+    if (BADGE_VARIANT_MAP[normalizedBadge]) {
+      return BADGE_VARIANT_MAP[normalizedBadge];
+    }
+    if (SUPPORTED_VARIANTS.includes(normalizedBadge)) {
+      return normalizedBadge;
+    }
+  }
 
-  colorMap.set(title, color);
-  return color;
+  const normalizedTitle = typeof title === 'string' ? title.trim().toLowerCase() : '';
+  if (normalizedTitle && DEFAULT_TITLE_VARIANT_MAP[normalizedTitle]) {
+    return DEFAULT_TITLE_VARIANT_MAP[normalizedTitle];
+  }
+  if (!normalizedTitle) {
+    return 'blue';
+  }
+
+  let hash = 0;
+  for (let i = 0; i < normalizedTitle.length; i += 1) {
+    hash = (hash * 31 + normalizedTitle.charCodeAt(i)) >>> 0;
+  }
+  return SUPPORTED_VARIANTS[hash % SUPPORTED_VARIANTS.length];
 }
 
-export default function KpiCard2({ title, value, subtext, badge, badgeVariant = 'default', icon }) {
-  const cardColor = useMemo(() => getCardColor(title), [title]);
-  
-  return (
-    <div style={{
-      background: cardColor.bg,
-      borderRadius: '10px',
-      padding: '12px 14px',
-      boxShadow: '0 2px 6px -2px rgba(0,0,0,0.03)',
-      position: 'relative',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      border: '1px solid #f1f5f9',
-      borderTop: `4px solid ${cardColor.border}`,
-      minWidth: '0',
-      flex: 1,
-      overflow: 'hidden',
-      gap: '8px'
-    }}>
-      {/* Row 1: Full-width Header Title */}
-      <h3 
-        style={{ 
-          fontSize: '11.5px', 
-          fontWeight: '700', 
-          color: '#1e293b', 
-          margin: 0, 
-          textTransform: 'uppercase', 
-          letterSpacing: '0.04em',
-          width: '100%',
-          lineHeight: 1.25,
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden'
-        }} 
-        title={typeof title === 'string' ? title : undefined}
-      >
-        {title}
-      </h3>
-      
-      {/* Row 2: Value on Left & Icon on Right */}
-      <div style={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'space-between', 
-        width: '100%',
-        gap: '8px'
-      }}>
-        <div style={{ 
-          fontSize: '20px', 
-          fontWeight: '700', 
-          color: '#0f172a', 
-          margin: 0, 
-          lineHeight: 1,
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis'
-        }}>
-          {value}
-        </div>
+/**
+ * Shared dashboard KPI card delegating visual presentation to Overview's compact StatCard.
+ */
+export default function KpiCard2({
+  title,
+  value,
+  badgeVariant = 'default',
+  icon,
+  variant,
+  iconSize = 36,
+  loading = false,
+  shimmer = false,
+  className = '',
+}) {
+  const resolvedVariant = useMemo(
+    () => resolveCardVariant(variant, badgeVariant, title),
+    [variant, badgeVariant, title]
+  );
 
-        {icon && (
-          <div style={{ 
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: cardColor.border, 
-            opacity: 0.35, 
-            flexShrink: 0
-          }}>
-            {React.isValidElement(icon) 
-              ? React.cloneElement(icon, { 
-                  size: 32,
-                  strokeWidth: icon.props.strokeWidth || 2
-                }) 
-              : icon}
-          </div>
-        )}
-      </div>
+  const tooltipText = typeof title === 'string' ? title : undefined;
+
+  return (
+    <div className="lp-module-root vmm-kpi2-host" title={tooltipText}>
+      <StatCard
+        title={title}
+        value={value}
+        icon={icon}
+        iconSize={iconSize}
+        variant={resolvedVariant}
+        loading={loading}
+        shimmer={shimmer}
+        className={className}
+        compact
+      />
     </div>
   );
 }
