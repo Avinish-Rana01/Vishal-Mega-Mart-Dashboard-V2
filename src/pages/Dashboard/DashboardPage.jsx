@@ -1,10 +1,14 @@
-import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, startTransition, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { beginTabDrag } from './dashboardTabDrag';
 import AppLayout from '../../components/layout/AppLayout';
-import { ListFilter } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListFilter, Pin, PinOff } from 'lucide-react';
 import useMobileViewport from '../../hooks/useMobileViewport';
 import WorkInProgress from '../../components/common/WorkInProgress';
+import DashboardShimmer from '../../components/common/DashboardShimmer';
 import { useAuth } from '../../context/AuthContext';
+import { liveStockSocket } from '../../services/liveStockSocket';
 import { getDashboardReturnPoint, clearDashboardReturnPoint, getDashboardScrollContainer, useSessionState } from '../../utils/dashboardNavigationMemory';
 import OverviewSection from './sections/OverviewSection';
 import LiveStockSection from './sections/LiveStockSection';
@@ -35,6 +39,41 @@ const SECTION_COMPONENTS = {
   tag_management: TagManagementSection,
   vendor_discrepancy: VendorDiscrepancySection,
 };
+
+// Keep expensive section renders independent of tab bar interactions and live badges.
+const DashboardTabContent = React.memo(function DashboardTabContent({ tab, hasSection, onJumpToSection }) {
+  if (tab.isOverview) {
+    return (
+      <div id="section-overview" className="vmm-dashboard-stack">
+        <OverviewSection onJumpToSection={onJumpToSection} />
+      </div>
+    );
+  }
+  if (tab.isLossPrevention) {
+    return (
+      <div id="section-loss-prevention" className="vmm-dashboard-stack">
+        <Suspense fallback={<DashboardShimmer title={tab.label} />}>
+          <LossPreventionModule />
+        </Suspense>
+      </div>
+    );
+  }
+  if (tab.sections.length === 0) {
+    return (
+      <div className="vmm-dash-empty-tab">
+        <WorkInProgress title={tab.placeholderTitle} message={tab.placeholderMessage} />
+      </div>
+    );
+  }
+  return tab.sections.filter(hasSection).map((sectionKey) => {
+    const SectionComponent = SECTION_COMPONENTS[sectionKey];
+    return (
+      <div key={sectionKey} id={`section-${sectionKey}`} className="vmm-dashboard-stack">
+        <SectionComponent />
+      </div>
+    );
+  });
+});
 
 const OVERVIEW_SECTIONS = [
   'live_stock',
@@ -213,18 +252,74 @@ const SECTION_TO_TAB = DASHBOARD_TABS.reduce((acc, tab) => {
   return acc;
 }, {});
 
+const DEFAULT_TAB_IDS = DASHBOARD_TABS.map((t) => t.id);
+
+const loadTabPrefs = (storageKey) => {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return { order: DEFAULT_TAB_IDS, pinned: [] };
+    const parsed = JSON.parse(raw);
+    const validOrder = Array.isArray(parsed?.order)
+      ? parsed.order.filter((id) => DEFAULT_TAB_IDS.includes(id))
+      : [];
+    const mergedOrder = [...new Set([...validOrder, ...DEFAULT_TAB_IDS])];
+    const validPinned = Array.isArray(parsed?.pinned)
+      ? [...new Set(parsed.pinned.filter((id) => DEFAULT_TAB_IDS.includes(id)))]
+      : [];
+    return { order: mergedOrder, pinned: validPinned };
+  } catch {
+    return { order: DEFAULT_TAB_IDS, pinned: [] };
+  }
+};
+
 // Preserve last tab indicator position & target tab across /dashboard <-> /loss-prevention/* route transitions
 let lastTabIndicatorRect = null;
 let pendingDashboardTab = null;
 
 export default function DashboardPage() {
   const isMobile = useMobileViewport();
-  const { hasSection } = useAuth();
+  const { hasSection, userId, loggedInUser } = useAuth();
+  const tabPrefsKey = useMemo(
+    () => `vmm_tab_prefs_${userId || loggedInUser || 'default'}`,
+    [userId, loggedInUser]
+  );
+  const [tabPrefs, setTabPrefs] = useState(() => loadTabPrefs(tabPrefsKey));
+  const [contextMenu, setContextMenu] = useState(null); // { tabId, x, y }
+  const [updatedTabs, setUpdatedTabs] = useState({});
+  const [visitedTabs, setVisitedTabs] = useState({});
+  const [tabOverflow, setTabOverflow] = useState({ hasOverflow: false, canLeft: false, canRight: false });
+  const justDraggedRef = useRef(false);
+  const tabDragRef = useRef(null);
+  const settleRef = useRef(null);
+  const reorderingRef = useRef(false);
+  const cancelWarmupRef = useRef(null);
+  const contextMenuRef = useRef(null);
+  const activeTabRef = useRef(null);
+  const pendingSectionJumpRef = useRef(null);
+  const stopReturnRestoreRef = useRef(null);
+
   const location = useLocation();
   const navigate = useNavigate();
   const isLossPreventionRoute = location.pathname.startsWith('/loss-prevention');
   const lastLpRouteRef = useRef('/loss-prevention/dashboard');
   const initialPendingTabRef = useRef(isLossPreventionRoute ? null : pendingDashboardTab);
+
+  // Sync tab preferences if user identity changes
+  useEffect(() => {
+    setTabPrefs(loadTabPrefs(tabPrefsKey));
+  }, [tabPrefsKey]);
+
+  const updateTabPrefs = useCallback((updater) => {
+    setTabPrefs((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      try {
+        localStorage.setItem(tabPrefsKey, JSON.stringify(next));
+      } catch {
+        // ignore storage quota / privacy mode errors
+      }
+      return next;
+    });
+  }, [tabPrefsKey]);
 
   useEffect(() => {
     if (!isLossPreventionRoute && pendingDashboardTab) {
@@ -238,7 +333,7 @@ export default function DashboardPage() {
     }
   }, [isLossPreventionRoute, location.pathname]);
 
-  const visibleTabs = useMemo(
+  const permittedTabs = useMemo(
     () => DASHBOARD_TABS.filter((tab) => {
       if (tab.isOverview) {
         return hasSection('overview') && tab.requiredAny.some((sec) => hasSection(sec));
@@ -250,6 +345,24 @@ export default function DashboardPage() {
     [hasSection]
   );
 
+  // Apply user's pinned-left + custom drag order while strictly respecting role permissions
+  const visibleTabs = useMemo(() => {
+    const byId = new Map(permittedTabs.map((t) => [t.id, t]));
+    const pinnedSet = new Set(tabPrefs.pinned);
+    const orderedIds = [...new Set([...tabPrefs.order, ...permittedTabs.map((t) => t.id)])];
+    const pinned = [];
+    const unpinned = [];
+    for (const id of orderedIds) {
+      const tab = byId.get(id);
+      if (!tab) continue;
+      if (pinnedSet.has(id)) pinned.push(tab);
+      else unpinned.push(tab);
+    }
+    return [...pinned, ...unpinned];
+  }, [permittedTabs, tabPrefs]);
+
+  const pinnedSet = useMemo(() => new Set(tabPrefs.pinned), [tabPrefs.pinned]);
+
   const defaultTabId = useMemo(() => {
     const firstLive = visibleTabs.find((tab) => tab.isOverview || tab.sections.length > 0);
     return firstLive?.id || visibleTabs[0]?.id || 'overview';
@@ -257,13 +370,11 @@ export default function DashboardPage() {
 
   const [storedTab, setStoredTab] = useSessionState('dashboard_active_tab', defaultTabId);
   const tabListRef = useRef(null);
+  const scrollAreaRef = useRef(null);
   const tabRefs = useRef({});
-  const indicatorReadyRef = useRef(false);
-  const [indicator, setIndicator] = useState(() =>
-    lastTabIndicatorRect
-      ? { left: lastTabIndicatorRect.left, width: lastTabIndicatorRect.width, animate: false }
-      : { left: 0, width: 0, animate: false }
-  );
+  const indicatorRef = useRef(null);
+  const indicatorAnimationRef = useRef(null);
+  const indicatorRectRef = useRef(null);
 
   // Resolve active tab: /loss-prevention/* route > pending cross-route tab > report return point > permitted session tab > first live tab
   const activeTab = useMemo(() => {
@@ -285,8 +396,212 @@ export default function DashboardPage() {
     return defaultTabId;
   }, [isLossPreventionRoute, visibleTabs, storedTab, defaultTabId]);
 
-  const handleTabSelect = (tabId) => {
+  // The selection updates immediately. Only the first mount of a new tab may be deferred.
+  const unvisitedTab = visitedTabs[activeTab] ? null : activeTab;
+  const deferredTab = useDeferredValue(unvisitedTab);
+  const isActiveContentReady = unvisitedTab === null || deferredTab === activeTab;
+
+  useEffect(() => {
+    if (unvisitedTab !== null && deferredTab === activeTab) {
+      setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
+    }
+  }, [activeTab, deferredTab, unvisitedTab]);
+
+  // Clear the live update badge when the user views its tab.
+  useEffect(() => {
+    setUpdatedTabs((prev) => {
+      if (!prev[activeTab]) return prev;
+      const next = { ...prev };
+      delete next[activeTab];
+      return next;
+    });
+  }, [activeTab]);
+
+  // Listen for SignalR patches to show subtle live update dots on background tabs
+  useEffect(() => {
+    const markUpdated = (tabId) => {
+      if (!tabId || activeTabRef.current === tabId) return;
+      setUpdatedTabs((prev) => (prev[tabId] ? prev : { ...prev, [tabId]: true }));
+    };
+
+    const unsubs = [
+      liveStockSocket.onOverviewPatch(() => markUpdated('overview')),
+      liveStockSocket.onPatch(() => markUpdated('stock_cycle')),
+      liveStockSocket.onCycleCountPatch(() => markUpdated('stock_cycle')),
+      liveStockSocket.onStoreValidationPatch(() => markUpdated('validation_void_return')),
+      liveStockSocket.onDcEncodingPatch(() => markUpdated('dc_encoding')),
+      liveStockSocket.onTagManagementPatch(() => markUpdated('dc_encoding')),
+      liveStockSocket.onDcValidationPatch(() => markUpdated('dc_encoding')),
+      liveStockSocket.onVendorDiscrepancyPatch(() => markUpdated('vendors')),
+    ];
+
+    return () => {
+      unsubs.forEach((fn) => fn && fn());
+    };
+  }, []);
+
+  // Measure tab bar horizontal overflow for left/right scroll chevrons (with hysteresis to avoid button-width feedback loop)
+  const updateTabOverflow = useCallback(() => {
+    const el = tabListRef.current;
+    if (!el) return;
+    if (el.hasAttribute('data-sorting')) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    setTabOverflow((prev) => {
+      const effectiveClientWidth = el.clientWidth + (prev.hasOverflow ? 60 : 0);
+      const hasOverflow = el.scrollWidth > effectiveClientWidth + 2;
+      const canLeft = hasOverflow && el.scrollLeft > 2;
+      const canRight = hasOverflow && el.scrollLeft < maxScroll - 2;
+      if (prev.hasOverflow === hasOverflow && prev.canLeft === canLeft && prev.canRight === canRight) {
+        return prev;
+      }
+      return { hasOverflow, canLeft, canRight };
+    });
+  }, []);
+
+  useEffect(() => {
+    updateTabOverflow();
+    const el = tabListRef.current;
+    if (!el) return undefined;
+    el.addEventListener('scroll', updateTabOverflow, { passive: true });
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateTabOverflow);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', updateTabOverflow);
+    return () => {
+      el.removeEventListener('scroll', updateTabOverflow);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', updateTabOverflow);
+    };
+  }, [visibleTabs, tabPrefs.pinned, updateTabOverflow]);
+
+  // Close right-click context menu on outside click, escape, scroll, or resize
+  useEffect(() => {
+    if (!contextMenu) return undefined;
+    const close = () => setContextMenu(null);
+    const onMouseDown = (e) => {
+      if (contextMenuRef.current && !contextMenuRef.current.contains(e.target)) {
+        close();
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', close);
+    window.addEventListener('scroll', close, true);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('scroll', close, true);
+    };
+  }, [contextMenu]);
+
+  const handleTogglePin = useCallback((tabId) => {
+    setContextMenu(null);
+    updateTabPrefs((prev) => {
+      const isPinned = prev.pinned.includes(tabId);
+      const nextPinned = isPinned
+        ? prev.pinned.filter((id) => id !== tabId)
+        : [...prev.pinned, tabId];
+      // Place unpinned tab at the start of unpinned order so it sits neatly next to pinned group
+      let nextOrder = prev.order;
+      if (isPinned) {
+        const rest = prev.order.filter((id) => id !== tabId);
+        const lastPinnedIdx = rest.reduce(
+          (acc, id, idx) => (nextPinned.includes(id) ? idx : acc),
+          -1
+        );
+        rest.splice(lastPinnedIdx + 1, 0, tabId);
+        nextOrder = rest;
+      }
+      return { order: nextOrder, pinned: nextPinned };
+    });
+  }, [updateTabPrefs]);
+
+  const handleTabContextMenu = useCallback((e, tabId) => {
+    if (isMobile) return;
+    e.preventDefault();
+    const menuWidth = 176;
+    const menuHeight = 52;
+    const x = Math.min(e.clientX, window.innerWidth - menuWidth - 8);
+    const y = Math.min(e.clientY, window.innerHeight - menuHeight - 8);
+    setContextMenu({ tabId, x: Math.max(8, x), y: Math.max(8, y) });
+  }, [isMobile]);
+
+  const reorderTab = useCallback((sourceId, { id: targetId, position }) => {
+    updateTabPrefs((prev) => {
+      const currentOrder = [...new Set([...prev.order, ...DEFAULT_TAB_IDS])];
+      const fromIdx = currentOrder.indexOf(sourceId);
+      if (fromIdx === -1) return prev;
+      currentOrder.splice(fromIdx, 1);
+      const targetIdx = currentOrder.indexOf(targetId);
+      if (targetIdx === -1) return prev;
+      const insertIdx = position === 'after' ? targetIdx + 1 : targetIdx;
+      currentOrder.splice(insertIdx, 0, sourceId);
+      return { ...prev, order: currentOrder };
+    });
+  }, [updateTabPrefs]);
+
+  // Warm only the permitted tab the user pauses over. Skip route modules,
+  // data saver and drag gestures, and reuse the same mount on selection.
+  const cancelWarmup = useCallback(() => {
+    cancelWarmupRef.current?.();
+    cancelWarmupRef.current = null;
+  }, []);
+
+  const scheduleWarmup = (tab) => {
+    cancelWarmup();
+    if (isMobile || isLossPreventionRoute || tab.isLossPrevention || tabDragRef.current ||
+        visitedTabs[tab.id] || tab.id === activeTab || navigator.connection?.saveData) return;
+    const warm = () => {
+      cancelWarmupRef.current = null;
+      if (document.hidden || tabDragRef.current) return;
+      startTransition(() => {
+        setVisitedTabs(prev => prev[tab.id] ? prev : { ...prev, [tab.id]: true });
+      });
+    };
+    const timer = setTimeout(() => {
+      if (!window.requestIdleCallback) return warm();
+      const idle = window.requestIdleCallback(warm);
+      cancelWarmupRef.current = () => window.cancelIdleCallback(idle);
+    }, 220);
+    cancelWarmupRef.current = () => clearTimeout(timer);
+  };
+
+  const handleTabPointerDown = (e) => {
+    if (!e.isPrimary || e.button !== 0 || tabDragRef.current) return;
+    cancelWarmup();
+    justDraggedRef.current = false;
+    settleRef.current?.();
+    settleRef.current = null;
+    if (isMobile || e.pointerType === 'touch') return;
+    setContextMenu(null);
+    tabDragRef.current = beginTabDrag(e, (source, target) => {
+      reorderingRef.current = true;
+      reorderTab(source, target);
+    }, (dragged, cleanup) => {
+      tabDragRef.current = null;
+      justDraggedRef.current = dragged;
+      settleRef.current = cleanup;
+      if (dragged) updateTabOverflow();
+    });
+  };
+
+  useLayoutEffect(() => () => {
+    cancelWarmup();
+    tabDragRef.current?.();
+  }, [activeTab, visibleTabs, isMobile, cancelWarmup]);
+
+  useLayoutEffect(() => () => settleRef.current?.(), []);
+
+  const handleTabSelect = useCallback((tabId) => {
+    stopReturnRestoreRef.current?.();
     clearDashboardReturnPoint();
+    pendingSectionJumpRef.current = null;
     initialPendingTabRef.current = null;
     if (tabId === 'loss_prevention') {
       if (!isLossPreventionRoute) {
@@ -299,73 +614,155 @@ export default function DashboardPage() {
         navigate('/dashboard');
       }
     }
-    const container = getDashboardScrollContainer();
-    if (container) container.scrollTop = 0;
-  };
+    const container = scrollAreaRef.current;
+    if (container && container.scrollTop !== 0) container.scrollTop = 0;
+  }, [isLossPreventionRoute, navigate, setStoredTab]);
+
+  const handleStepTab = useCallback((dir) => {
+    if (visibleTabs.length <= 1) return;
+    const idx = visibleTabs.findIndex((t) => t.id === activeTab);
+    const nextIdx = (idx + dir + visibleTabs.length) % visibleTabs.length;
+    const nextTab = visibleTabs[nextIdx];
+    if (nextTab) {
+      handleTabSelect(nextTab.id);
+      tabRefs.current[nextTab.id]?.focus({ preventScroll: true });
+    }
+  }, [visibleTabs, activeTab, handleTabSelect]);
+
+  const handleTabKeyDown = useCallback((e) => {
+    if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        contextMenu || tabDragRef.current || visibleTabs.length < 2) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      handleStepTab(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      handleStepTab(-1);
+    } else if (e.key === 'Home' && visibleTabs.length > 0) {
+      e.preventDefault();
+      handleTabSelect(visibleTabs[0].id);
+      tabRefs.current[visibleTabs[0].id]?.focus({ preventScroll: true });
+    } else if (e.key === 'End' && visibleTabs.length > 0) {
+      e.preventDefault();
+      const last = visibleTabs[visibleTabs.length - 1];
+      handleTabSelect(last.id);
+      tabRefs.current[last.id]?.focus({ preventScroll: true });
+    }
+  }, [handleStepTab, visibleTabs, handleTabSelect, contextMenu]);
+
+  // After a reload the page owns focus. Let the first arrow enter the tab
+  // strip without stealing focus on mount or handling keys from other controls.
+  useEffect(() => {
+    const onPageArrow = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.target !== document.body && e.target !== document.documentElement) return;
+      if (e.target.isContentEditable || window.getSelection()?.isCollapsed === false) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"], .vmm-pw-backdrop')) return;
+      handleTabKeyDown(e);
+    };
+    window.addEventListener('keydown', onPageArrow);
+    return () => window.removeEventListener('keydown', onPageArrow);
+  }, [handleTabKeyDown]);
+
+  const handleScrollTabs = useCallback((dir) => {
+    const el = tabListRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ left: dir * 220, behavior: reduced ? 'instant' : 'smooth' });
+  }, []);
 
   const handleJumpToSection = useCallback((sectionKey) => {
     const targetTab = SECTION_TO_TAB[sectionKey];
-    if (!targetTab || !visibleTabs.some((t) => t.id === targetTab)) return;
+    if (!targetTab || !permittedTabs.some((t) => t.id === targetTab)) return;
+    stopReturnRestoreRef.current?.();
     clearDashboardReturnPoint();
     initialPendingTabRef.current = null;
+    pendingSectionJumpRef.current = { tabId: targetTab, sectionKey };
     setStoredTab(targetTab);
     if (isLossPreventionRoute) {
       pendingDashboardTab = targetTab;
       navigate('/dashboard');
     }
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const el = document.getElementById(`section-${sectionKey}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-  }, [visibleTabs, setStoredTab, isLossPreventionRoute, navigate]);
+  }, [permittedTabs, setStoredTab, isLossPreventionRoute, navigate]);
 
-  // Slide the underline indicator smoothly beneath the active tab button
+  // Wait for the destination to mount before scrolling to an Overview shortcut.
   useLayoutEffect(() => {
-    let rafId = null;
+    const jump = pendingSectionJumpRef.current;
+    if (!isActiveContentReady || jump?.tabId !== activeTab) return;
+    const frame = requestAnimationFrame(() => {
+      if (pendingSectionJumpRef.current !== jump) return;
+      const el = document.getElementById(`section-${jump.sectionKey}`);
+      if (!el) return;
+      pendingSectionJumpRef.current = null;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, isActiveContentReady]);
 
-    const updateIndicator = (shouldAnimate) => {
-      const btn = tabRefs.current[activeTab];
-      if (!btn) return;
-      const nextRect = { left: btn.offsetLeft, width: btn.offsetWidth };
-      lastTabIndicatorRect = nextRect;
-      setIndicator({
-        left: nextRect.left,
-        width: nextRect.width,
-        animate: shouldAnimate,
-      });
-    };
+  // Update the indicator directly so measuring a tab doesn't trigger another dashboard render.
+  const updateIndicator = useCallback((animate = true) => {
+    const btn = tabRefs.current[activeTabRef.current];
+    const el = indicatorRef.current;
+    if (!btn || !el) return;
+    const next = { left: btn.offsetLeft, width: btn.offsetWidth };
+    let previous = indicatorRectRef.current ?? lastTabIndicatorRect;
+    const unchanged = previous?.left === next.left && previous?.width === next.width;
+    if (indicatorRectRef.current && unchanged) return;
 
-    const wasReady = indicatorReadyRef.current;
-    indicatorReadyRef.current = true;
-
-    if (!wasReady && lastTabIndicatorRect) {
-      // Smoothly animate from the previous route's tab position on first mount after crossing routes
-      rafId = requestAnimationFrame(() => updateIndicator(true));
-    } else {
-      updateIndicator(wasReady);
+    // On a rapid second click start at the on-screen position, even mid-slide.
+    const animation = indicatorAnimationRef.current;
+    if (animation?.playState === 'running') {
+      const list = tabListRef.current;
+      const rect = el.getBoundingClientRect();
+      previous = { left: rect.left - list.getBoundingClientRect().left + list.scrollLeft, width: rect.width };
     }
+    animation?.cancel();
+    const transform = `translate3d(${next.left}px,0,0)`;
+    el.style.transform = transform;
+    el.style.width = `${next.width}px`;
+    el.dataset.positioned = 'true';
+    // Set the real width once. Only the transform changes during the slide.
+    if (animate && !unchanged && previous && next.width && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      indicatorAnimationRef.current = el.animate([
+        { transform: `translate3d(${previous.left}px,0,0) scaleX(${previous.width / next.width})` },
+        { transform },
+      ], { duration: 165, easing: 'cubic-bezier(.22,1,.36,1)' });
+    }
+    indicatorRectRef.current = next;
+    lastTabIndicatorRect = next;
+  }, []);
 
+  useLayoutEffect(() => {
+    activeTabRef.current = activeTab;
     const btn = tabRefs.current[activeTab];
-    if ((wasReady || lastTabIndicatorRect) && btn?.scrollIntoView) {
-      btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-    }
+    const list = tabListRef.current;
+    if (!btn || !list) return;
+    const reordered = reorderingRef.current;
+    reorderingRef.current = false;
+    // The drag animation already carries the indicator to its destination.
+    updateIndicator(!reordered);
+    if (reordered) return;
 
-    const listEl = tabListRef.current;
-    let ro = null;
-    if (listEl && typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(() => updateIndicator(false));
-      ro.observe(listEl);
+    // Adjust only the horizontal rail, and only when the selected tab is outside its viewport.
+    const left = btn.offsetLeft;
+    const right = left + btn.offsetWidth;
+    if (left < list.scrollLeft || right > list.scrollLeft + list.clientWidth) {
+      const nextLeft = left < list.scrollLeft ? left : right - list.clientWidth;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      list.scrollTo({ left: nextLeft, behavior: reducedMotion ? 'instant' : 'smooth' });
     }
+  }, [activeTab, visibleTabs, updateIndicator]);
 
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (ro) ro.disconnect();
-    };
-  }, [activeTab, visibleTabs]);
+  useEffect(() => {
+    const list = tabListRef.current;
+    if (!list || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => updateIndicator(false));
+    observer.observe(list);
+    // Labels and live badges can change tab widths without resizing the rail.
+    Object.values(tabRefs.current).filter(Boolean).forEach((tab) => observer.observe(tab));
+    return () => observer.disconnect();
+  }, [visibleTabs, updateIndicator]);
 
   // Keep session tab aligned when returning from a detail report or when role permissions change
   useEffect(() => {
@@ -382,6 +779,15 @@ export default function DashboardPage() {
     let isUserInteracting = false;
     let attempts = 0;
     const maxAttempts = 50; // Watch for up to 3.5 seconds across async data renders
+    let interval = null;
+    let resizeObserver = null;
+
+    const stopRestoring = () => {
+      isUserInteracting = true;
+      clearInterval(interval);
+      resizeObserver?.disconnect();
+    };
+    stopReturnRestoreRef.current = stopRestoring;
 
     const restoreScroll = () => {
       if (isUserInteracting) return;
@@ -391,7 +797,7 @@ export default function DashboardPage() {
       // 1. Element anchor restoration (guarantees section is brought directly to top)
       if (returnPoint.sectionId) {
         const el = document.getElementById(`section-${returnPoint.sectionId}`);
-        if (el && el.offsetParent !== null) {
+        if (el && !el.closest('[aria-hidden="true"]') && el.offsetParent !== null) {
           el.scrollIntoView({ behavior: 'instant', block: 'start' });
           return;
         }
@@ -410,7 +816,7 @@ export default function DashboardPage() {
 
     // User interaction listeners: if user touches, wheels, or presses keys to scroll, release anchoring
     const handleUserInteraction = () => {
-      isUserInteracting = true;
+      stopRestoring();
       clearDashboardReturnPoint();
     };
 
@@ -424,9 +830,9 @@ export default function DashboardPage() {
     requestAnimationFrame(restoreScroll);
 
     // Watchdog loop that re-anchors during async data loading and chart layout expansion
-    const interval = setInterval(() => {
+    interval = setInterval(() => {
       if (isUserInteracting) {
-        clearInterval(interval);
+        stopRestoring();
         return;
       }
 
@@ -434,13 +840,12 @@ export default function DashboardPage() {
       restoreScroll();
 
       if (attempts >= maxAttempts) {
-        clearInterval(interval);
+        stopRestoring();
         clearDashboardReturnPoint();
       }
     }, 70);
 
     // ResizeObserver on the container to immediately snap section back if height shifts
-    let resizeObserver = null;
     const scrollContainer = getDashboardScrollContainer();
     if (scrollContainer && typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
@@ -452,21 +857,46 @@ export default function DashboardPage() {
     }
 
     return () => {
-      clearInterval(interval);
-      if (resizeObserver) resizeObserver.disconnect();
+      stopRestoring();
+      stopReturnRestoreRef.current = null;
       container.removeEventListener('wheel', handleUserInteraction);
       container.removeEventListener('touchmove', handleUserInteraction);
       container.removeEventListener('keydown', handleUserInteraction);
     };
   }, []);
 
+
   return (
     <AppLayout mainClassName="vmm-dashboard-body-v2">
       {/* Sticky Chrome-like Top Tab Bar */}
       <nav className="vmm-dash-tabs-bar" aria-label="Dashboard sections">
+        {!isMobile && tabOverflow.hasOverflow && (
+          <button
+            type="button"
+            className="vmm-tab-chevron-btn vmm-tab-chevron-btn--left"
+            onClick={() => handleScrollTabs(-1)}
+            disabled={!tabOverflow.canLeft}
+            aria-label="Scroll tabs left"
+            title="Scroll tabs left"
+          >
+            <ChevronLeft size={16} strokeWidth={2.3} />
+          </button>
+        )}
+
         <div className="vmm-dash-tabs-list" role="tablist" ref={tabListRef}>
-          {visibleTabs.map((tab) => {
+          {visibleTabs.map((tab, idx) => {
             const isActive = activeTab === tab.id;
+            const isPinned = pinnedSet.has(tab.id);
+            const isLastPinned = isPinned && (idx === visibleTabs.length - 1 || !pinnedSet.has(visibleTabs[idx + 1]?.id));
+            const hasLiveUpdate = Boolean(updatedTabs[tab.id]) && !isActive;
+
+            const classes = [
+              'vmm-dash-tab-btn',
+              isActive && 'is-active',
+              isPinned && 'is-pinned',
+              isLastPinned && 'is-last-pinned',
+            ].filter(Boolean).join(' ');
+
             return (
               <button
                 key={tab.id}
@@ -478,27 +908,58 @@ export default function DashboardPage() {
                 id={`dash-tab-${tab.id}`}
                 aria-selected={isActive}
                 aria-controls={`dash-panel-${tab.id}`}
-                className={`vmm-dash-tab-btn${isActive ? ' is-active' : ''}`}
-                onClick={() => handleTabSelect(tab.id)}
+                aria-label={isPinned ? `${tab.label} (Pinned)` : undefined}
+                title={isPinned ? `${tab.label} (Pinned — right-click to unpin)` : 'Drag to reorder · Right-click to pin'}
+                className={classes}
+                data-dashboard-tab={tab.id}
+                draggable={false}
+                onPointerEnter={e => { if (e.pointerType === 'mouse' && !e.buttons) scheduleWarmup(tab); }}
+                onPointerLeave={cancelWarmup}
+                onPointerDown={handleTabPointerDown}
+                onContextMenu={(e) => handleTabContextMenu(e, tab.id)}
+                onKeyDown={handleTabKeyDown}
+                onClick={(e) => {
+                  if (e.detail > 0 && justDraggedRef.current) {
+                    justDraggedRef.current = false;
+                    return;
+                  }
+                  handleTabSelect(tab.id);
+                }}
               >
                 {TAB_FAVICONS[tab.id] && (
                   <span className="vmm-dash-tab-icon">{TAB_FAVICONS[tab.id]}</span>
                 )}
-                <span>{tab.label}</span>
+                {!isPinned && <span className="vmm-dash-tab-label">{tab.label}</span>}
+                {hasLiveUpdate && (
+                  <span
+                    className="vmm-dash-tab-live-dot"
+                    aria-label="New data available"
+                    title="Updated data available"
+                  />
+                )}
               </button>
             );
           })}
           <span
+            ref={indicatorRef}
             aria-hidden="true"
             className="vmm-dash-tab-indicator"
-            style={{
-              transform: `translateX(${indicator.left}px)`,
-              width: `${indicator.width}px`,
-              opacity: indicator.width > 0 ? 1 : 0,
-              transition: indicator.animate ? undefined : 'none',
-            }}
           />
         </div>
+
+        {!isMobile && tabOverflow.hasOverflow && (
+          <button
+            type="button"
+            className="vmm-tab-chevron-btn vmm-tab-chevron-btn--right"
+            onClick={() => handleScrollTabs(1)}
+            disabled={!tabOverflow.canRight}
+            aria-label="Scroll tabs right"
+            title="Scroll tabs right"
+          >
+            <ChevronRight size={16} strokeWidth={2.3} />
+          </button>
+        )}
+
         {isMobile && visibleTabs.length > 1 && (
           <label className="vmm-section-picker">
             <ListFilter size={21} aria-hidden="true" />
@@ -513,56 +974,67 @@ export default function DashboardPage() {
         )}
       </nav>
 
+      {contextMenu && createPortal(
+        <div
+          ref={contextMenuRef}
+          className="vmm-tab-context-menu"
+          role="menu"
+          style={{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className="vmm-tab-context-item"
+            onClick={() => handleTogglePin(contextMenu.tabId)}
+          >
+            {pinnedSet.has(contextMenu.tabId) ? (
+              <>
+                <PinOff size={14} aria-hidden="true" />
+                <span>Unpin tab</span>
+              </>
+            ) : (
+              <>
+                <Pin size={14} aria-hidden="true" />
+                <span>Pin tab</span>
+              </>
+            )}
+          </button>
+        </div>,
+        document.body
+      )}
+
       {/* Scrollable Content Below Fixed Tab Header (keeps vertical scrollbar below the tab bar) */}
-      <div className="vmm-dash-scroll-area">
-        {/* Tab Panels: keep all mounted in DOM and toggle visibility via CSS */}
-        {visibleTabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <div
-              key={tab.id}
-              role="tabpanel"
-              id={`dash-panel-${tab.id}`}
-              aria-labelledby={`dash-tab-${tab.id}`}
-              aria-hidden={!isActive}
-              className={`vmm-dash-tab-panel${isActive ? '' : ' vmm-dash-tab-panel--hidden'}`}
-            >
-              {tab.isOverview ? (
-                <div id="section-overview" className="vmm-dashboard-stack">
-                  <OverviewSection onJumpToSection={handleJumpToSection} />
-                </div>
-              ) : tab.isLossPrevention ? (
-                isActive ? (
-                  <div id="section-loss-prevention" className="vmm-dashboard-stack">
-                    <Suspense
-                      fallback={
-                        <div style={{ padding: '48px 16px', textAlign: 'center', color: '#64748b', fontSize: '14px', fontWeight: 500 }}>
-                          Loading Loss Prevention &amp; Goods Security...
-                        </div>
-                      }
-                    >
-                      <LossPreventionModule />
-                    </Suspense>
+      <div className="vmm-dash-scroll-area" ref={scrollAreaRef}>
+        <div className="vmm-dash-panels">
+          {/* Mount on demand and retain state and chart dimensions after visiting. */}
+          {permittedTabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            const isMounted = (isActive && isActiveContentReady) || Boolean(visitedTabs[tab.id]);
+            return (
+              <div
+                key={tab.id}
+                role="tabpanel"
+                id={`dash-panel-${tab.id}`}
+                aria-labelledby={`dash-tab-${tab.id}`}
+                aria-hidden={!isActive}
+                aria-busy={isActive && !isMounted}
+                className="vmm-dash-tab-panel"
+              >
+                {isMounted && (!tab.isLossPrevention || isActive) ? (
+                  <DashboardTabContent
+                    tab={tab}
+                    hasSection={hasSection}
+                    onJumpToSection={tab.isOverview ? handleJumpToSection : undefined}
+                  />
+                ) : isActive ? (
+                  <div className="vmm-dashboard-stack">
+                    <DashboardShimmer title={tab.label} />
                   </div>
-                ) : null
-              ) : tab.sections.length === 0 ? (
-                <div className="vmm-dash-empty-tab">
-                  <WorkInProgress title={tab.placeholderTitle} message={tab.placeholderMessage} />
-                </div>
-              ) : (
-                tab.sections.map((sectionKey) => {
-                  if (!hasSection(sectionKey)) return null;
-                  const SectionComponent = SECTION_COMPONENTS[sectionKey];
-                  return (
-                    <div key={sectionKey} id={`section-${sectionKey}`} className="vmm-dashboard-stack">
-                      <SectionComponent />
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          );
-        })}
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </AppLayout>
   );

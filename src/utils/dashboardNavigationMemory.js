@@ -42,8 +42,8 @@ export function saveDashboardReturnPoint(sectionId) {
         let minDistance = Infinity;
 
         sections.forEach(sec => {
-          // Ignore sections inside CSS-hidden inactive tabs (their rect.top collapses to 0)
-          if (sec.offsetParent === null) return;
+          // Inactive tabs retain their layout so charts can resume at the same dimensions.
+          if (sec.closest('[role="tabpanel"][aria-hidden="true"]') || sec.offsetParent === null) return;
           const rect = sec.getBoundingClientRect();
           const dist = Math.abs(rect.top - (containerRect.top + 60));
           if (dist < minDistance) {

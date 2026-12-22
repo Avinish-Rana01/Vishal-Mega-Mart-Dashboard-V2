@@ -62,6 +62,9 @@
    Dashboard Chrome-Style Curved Tab Bar + Independent Scroll Area Below
    ========================================================================== */
 .vmm-dash-tabs-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
   flex-shrink: 0;
   z-index: 40;
   padding: 8px 9px 0 9px;
@@ -74,11 +77,14 @@
   min-height: 0;
   margin-top: 10px;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 2px 10px 12px 10px;
 }
 
 .vmm-dash-tabs-list {
   position: relative;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   gap: 4px;
@@ -99,18 +105,18 @@
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: transparent;
   border: none;
   border-radius: 10px 10px 0 0;
-  padding: 7px 13px 8px 12px;
+  padding: 7px 10px 8px 10px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   color: #64748b;
   cursor: pointer;
   white-space: nowrap;
-  transition: color 0.2s ease;
+  transition: color 0.1s ease;
 }
 
 .vmm-dash-tab-icon {
@@ -166,6 +172,256 @@
   font-weight: 600;
 }
 
+/* Chrome-style Pinned Tabs */
+.vmm-dash-tab-btn.is-pinned {
+  padding: 7px 11px 8px 11px;
+  min-width: 38px;
+  justify-content: center;
+}
+
+.vmm-dash-tab-btn.is-last-pinned::after {
+  opacity: 1 !important;
+  height: 18px;
+  background: #94a3b8;
+  width: 1.5px;
+  right: -3px;
+}
+
+/* Drag-and-Drop Reordering Feedback */
+.vmm-dash-tab-btn {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.vmm-dash-tab-btn[data-dragging] {
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  cursor: grabbing;
+}
+
+.vmm-dash-tab-btn[data-dragging] > * {
+  visibility: hidden;
+}
+
+.vmm-dash-tab-btn[data-dragging]::before {
+  inset: 2px 2px 4px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.12);
+  opacity: 1;
+}
+
+.vmm-dash-tab-btn[data-dragging]::after,
+.vmm-dash-tab-btn:has(+ .vmm-dash-tab-btn[data-dragging])::after {
+  opacity: 0 !important;
+}
+
+/* The floating pill lives under body, outside the clipping rail. */
+.vmm-tab-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2100;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  padding: 7px 10px 8px;
+  background: rgba(219, 234, 254, 0.48);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  color: #1e293b;
+  border: 0;
+  border-radius: 999px;
+  outline: none;
+  box-shadow: none;
+  overflow: visible;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.vmm-tab-drag-ghost.is-pinned {
+  padding-inline: 11px;
+}
+
+.vmm-tab-drag-ghost .vmm-dash-tab-live-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  box-shadow: none;
+}
+
+.vmm-tab-drag-ghost.is-pinned .vmm-dash-tab-live-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.vmm-dash-tabs-list[data-sorting] .vmm-dash-tab-btn {
+  cursor: grabbing;
+}
+
+.vmm-dash-tabs-list[data-sorting] .vmm-dash-tab-btn::after {
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vmm-dash-tabs-list[data-sorting] .vmm-dash-tab-btn,
+  .vmm-dash-tabs-list[data-sorting] .vmm-dash-tab-indicator {
+    transition: translate 165ms cubic-bezier(.2, .9, .26, 1.08);
+  }
+}
+
+/* Subtle Live SignalR Update Dot on Background Tabs */
+.vmm-dash-tab-live-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #3B82F6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+  flex-shrink: 0;
+  animation: vmmTabLivePulse 1.8s ease-in-out infinite;
+}
+
+/* A live update must not move neighbouring tabs or invalidate drag geometry. */
+.vmm-dash-tab-btn:not(.is-pinned) .vmm-dash-tab-live-dot {
+  position: absolute;
+  top: 5px;
+  right: 2px;
+}
+
+.vmm-dash-tab-btn.is-pinned .vmm-dash-tab-live-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+}
+
+@keyframes vmmTabLivePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(0.85);
+  }
+}
+
+/* Overflow Scroll Chevrons & Tab-Switch Arrows */
+.vmm-tab-chevron-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 28px;
+  margin-bottom: 3px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.vmm-tab-chevron-btn:hover:not(:disabled) {
+  background: #eff6ff;
+  color: #3B82F6;
+  border-color: #bfdbfe;
+}
+
+.vmm-tab-chevron-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.vmm-tab-chevron-btn--left {
+  box-shadow: 6px 0 10px -6px rgba(15, 23, 42, 0.12);
+}
+
+.vmm-tab-chevron-btn--right {
+  box-shadow: -6px 0 10px -6px rgba(15, 23, 42, 0.12);
+}
+
+.vmm-tab-step-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0 2px 3px 6px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.vmm-tab-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.vmm-tab-step-btn:hover {
+  background: #eff6ff;
+  color: #3B82F6;
+}
+
+.vmm-tab-step-btn:active {
+  transform: scale(0.94);
+}
+
+/* Right-Click Context Menu Portal */
+.vmm-tab-context-menu {
+  position: fixed;
+  z-index: 2000;
+  min-width: 168px;
+  padding: 5px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.vmm-tab-context-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.vmm-tab-context-item:hover {
+  background: #eff6ff;
+  color: #3B82F6;
+}
+
 /* Sliding Chrome folder shape with outward concave bottom curves */
 .vmm-dash-tab-indicator {
   position: absolute;
@@ -176,11 +432,26 @@
   background: #eceef0;
   border-radius: 10px 10px 0 0;
   pointer-events: none;
-  will-change: transform, width;
-  transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.15s ease;
+  opacity: 0;
+  transform-origin: left center;
+  transition: opacity 0.1s ease;
+}
+
+.vmm-dash-tab-indicator[data-positioned="true"] {
+  opacity: 1;
+}
+
+.vmm-dash-tabs-list:has(.is-active[data-dragging]) .vmm-dash-tab-indicator {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vmm-dash-tab-indicator,
+  .vmm-dash-tab-btn,
+  .vmm-dash-tab-btn::before,
+  .vmm-dash-tab-btn::after {
+    transition: none;
+  }
 }
 
 .vmm-dash-tab-indicator::before,
@@ -203,14 +474,33 @@
   background: radial-gradient(circle at 100% 0, transparent 10px, #eceef0 10.5px);
 }
 
+.vmm-dash-panels {
+  position: relative;
+  min-width: 0;
+}
+
 .vmm-dash-tab-panel {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.vmm-dash-tab-panel--hidden {
-  display: none;
+/* Keep child styles stable. Changing inherited properties on a panel
+   recalculates styles for thousands of chart and scorecard descendants. */
+.vmm-dash-tab-panel > * {
+  flex-shrink: 0;
+}
+
+.vmm-dash-tab-panel[aria-hidden="true"] {
+  height: 0;
+  overflow: clip;
+  content-visibility: hidden;
+}
+
+@supports not (content-visibility: hidden) {
+  .vmm-dash-tab-panel[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 .vmm-dash-empty-tab {

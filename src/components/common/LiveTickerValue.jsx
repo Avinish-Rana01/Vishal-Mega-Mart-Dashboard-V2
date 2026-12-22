@@ -21,8 +21,7 @@ function TickerDigit({ char, index, totalDigits, isRevealed }) {
       return undefined;
     }
 
-    // Two animation frames ensure a painted frame at 0 after leaving display:none
-    // before enabling the CSS transform transition toward targetNum.
+    // Give the initial zero and the next value separate frames for the rolling transition.
     let innerRaf = 0;
     const outerRaf = requestAnimationFrame(() => {
       innerRaf = requestAnimationFrame(() => {
@@ -89,7 +88,9 @@ export default function LiveTickerValue({ value, suffix = '', className = '' }) 
     );
 
     let observer = null;
+    let mutationObserver = null;
     let pendingFrame = 0;
+    let hasRevealed = false;
 
     const cleanupObserver = () => {
       if (observer) {
@@ -98,24 +99,26 @@ export default function LiveTickerValue({ value, suffix = '', className = '' }) 
       }
     };
 
+    const reveal = () => {
+      if (hasRevealed || isHiddenByPanel()) return;
+      hasRevealed = true;
+      setIsRevealed(true);
+      cleanupObserver();
+      mutationObserver?.disconnect();
+    };
+
     const startObserving = () => {
       cleanupObserver();
-      if (isHiddenByPanel()) {
-        setIsRevealed(false);
-        return;
-      }
+      if (hasRevealed || isHiddenByPanel()) return;
 
       if (typeof IntersectionObserver === 'undefined') {
-        pendingFrame = requestAnimationFrame(() => setIsRevealed(true));
+        pendingFrame = requestAnimationFrame(reveal);
         return;
       }
 
       observer = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting && !isHiddenByPanel()) {
-            setIsRevealed(true);
-            cleanupObserver();
-          }
+          if (entry.isIntersecting) reveal();
         },
         { threshold: 0.05 }
       );
@@ -124,13 +127,11 @@ export default function LiveTickerValue({ value, suffix = '', className = '' }) 
 
     startObserving();
 
-    let mutationObserver = null;
     if (panel && typeof MutationObserver !== 'undefined') {
       mutationObserver = new MutationObserver(() => {
         if (isHiddenByPanel()) {
           cancelAnimationFrame(pendingFrame);
           cleanupObserver();
-          setIsRevealed(false);
         } else {
           startObserving();
         }

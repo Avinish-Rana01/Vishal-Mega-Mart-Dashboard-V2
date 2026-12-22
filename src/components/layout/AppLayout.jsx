@@ -81,6 +81,8 @@ export default function AppLayout({ children, headerProps = {}, mainClassName = 
     const handleTrigger = (e) => {
       const target = e.target;
       if (!target) return;
+      // Dashboard tab interactions manage their own navigation and scroll restoration.
+      if (target.closest('.vmm-dash-tabs-bar, .vmm-tab-context-menu')) return;
 
       const sectionEl = target.closest('[id^="section-"]');
       const clickedSectionId = sectionEl ? sectionEl.id.replace('section-', '') : undefined;
