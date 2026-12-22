@@ -60,8 +60,12 @@
   border-radius: 6px;
 }
 
-.vmm-top-header--no-breadcrumb .vmm-brand-home-btn {
-  transform: translateY(4px);
+.vmm-top-header--no-breadcrumb {
+  height: 52px;
+}
+
+.vmm-top-header--no-breadcrumb .vmm-brand-logo-icon {
+  height: clamp(24px, 4.5vw, 30px);
 }
 
 .vmm-brand-logo-icon {

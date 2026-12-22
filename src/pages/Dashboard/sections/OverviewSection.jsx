@@ -37,6 +37,7 @@ import MobileScorecard from './MobileScorecard';
 import StatCard from '../../../modules/loss-prevention/components/common/StatCard';
 import TickerNumber from '../../../modules/loss-prevention/components/common/TickerNumber';
 import DashboardShimmer from '../../../components/common/DashboardShimmer';
+import CustomDropdown from '../../../components/common/CustomDropdown';
 import { DateBadge } from '../../../components/common/SectionHeader';
 import {
   buildOverviewData,
@@ -119,11 +120,18 @@ function ScorecardReasonTooltip({ tip }) {
   );
 }
 
+const SCORECARD_SORT_OPTIONS = [
+  { value: 'healthy', label: 'Healthy' },
+  { value: 'attention', label: 'Needs Attention' },
+];
+
 export default function OverviewSection({ onJumpToSection }) {
   const { hasSection, userRole } = useAuth();
   const { rawData, isLoading, error, highlightedStore, connectionStatus } = useDashboardOverview();
   const isMobile = useMobileViewport();
   const [sortConfig, setSortConfig] = useState({ key: null, dir: null });
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [presetSort, setPresetSort] = useState('healthy');
   const [showScoreInfo, setShowScoreInfo] = useState(false);
   const [showStatusLegend, setShowStatusLegend] = useState(true);
   const [hoverTip, setHoverTip] = useState(null);
@@ -192,9 +200,36 @@ export default function OverviewSection({ onJumpToSection }) {
     [rawData, permissions]
   );
 
+  const statusCounts = useMemo(() => {
+    const counts = { all: storeRows.length, green: 0, amber: 0, red: 0 };
+    for (const row of storeRows) {
+      if (row.statusTier === 'green') counts.green += 1;
+      else if (row.statusTier === 'amber') counts.amber += 1;
+      else if (row.statusTier === 'red') counts.red += 1;
+    }
+    return counts;
+  }, [storeRows]);
+
   const sortedRows = useMemo(() => {
+    const baseRows = statusFilter === 'all'
+      ? storeRows
+      : storeRows.filter((row) => row.statusTier === statusFilter);
+
     const { key, dir } = sortConfig;
-    if (!key || !dir) return storeRows;
+    if (!key || !dir) {
+      return [...baseRows].sort((a, b) => {
+        if (presetSort === 'attention') {
+          const sa = a.score ?? Infinity;
+          const sb = b.score ?? Infinity;
+          if (sa !== sb) return sa - sb;
+          return a.storeCode.localeCompare(b.storeCode);
+        }
+        const sa = a.score ?? -1;
+        const sb = b.score ?? -1;
+        if (sa !== sb) return sb - sa;
+        return a.storeCode.localeCompare(b.storeCode);
+      });
+    }
 
     const mult = dir === 'asc' ? 1 : -1;
     const statusOrder = { red: 0, amber: 1, green: 2 };
@@ -230,7 +265,7 @@ export default function OverviewSection({ onJumpToSection }) {
       }
     };
 
-    return [...storeRows].sort((a, b) => {
+    return [...baseRows].sort((a, b) => {
       const va = getVal(a);
       const vb = getVal(b);
       if ((va === null || va === '') && (vb === null || vb === '')) {
@@ -245,7 +280,7 @@ export default function OverviewSection({ onJumpToSection }) {
       if (va !== vb) return (va - vb) * mult;
       return a.storeCode.localeCompare(b.storeCode);
     });
-  }, [storeRows, sortConfig, permissions.void, permissions.return]);
+  }, [storeRows, statusFilter, presetSort, sortConfig, permissions.void, permissions.return]);
 
   const handleSort = (key) => {
     setSortConfig((prev) => {
@@ -638,18 +673,57 @@ export default function OverviewSection({ onJumpToSection }) {
                 )}
               </div>
             )}
+
+            {!isWarehouseOnly && (
+              <div className="vmm-ov-status-pills" role="group" aria-label="Filter stores by status">
+                {[
+                  { key: 'all', label: 'All', count: statusCounts.all },
+                  { key: 'green', label: 'Healthy', count: statusCounts.green },
+                  { key: 'amber', label: 'Warning', count: statusCounts.amber },
+                  { key: 'red', label: 'Critical', count: statusCounts.red },
+                ].map((pill) => (
+                  <button
+                    key={pill.key}
+                    type="button"
+                    aria-pressed={statusFilter === pill.key}
+                    className={`vmm-ov-filter-pill vmm-ov-filter-pill--${pill.key}${statusFilter === pill.key ? ' is-active' : ''}`}
+                    onClick={() => setStatusFilter(pill.key)}
+                  >
+                    {pill.key !== 'all' && <span className={`vmm-ov-fp-dot vmm-ov-fp-dot--${pill.key}`} aria-hidden="true" />}
+                    <span>{pill.label}</span>
+                    <span className="vmm-ov-fp-count">{pill.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            className="cc-action-btn cc-export-btn vmm-ov-excel-btn"
-            onClick={() => exportScorecardToExcel(sortedRows, permissions)}
-            disabled={sortedRows.length === 0}
-            title={isWarehouseOnly ? 'Export DC Dispatch Scorecard to Excel' : 'Export Store Scorecard to Excel'}
-          >
-            <Download size={13} />
-            <span>Excel</span>
-          </button>
+          <div className="vmm-ov-header-actions">
+            {!isWarehouseOnly && (
+              <CustomDropdown
+                options={SCORECARD_SORT_OPTIONS}
+                value={sortConfig.key ? 'Custom' : presetSort}
+                onChange={(val) => {
+                  setPresetSort(val);
+                  setSortConfig({ key: null, dir: null });
+                }}
+                prefix="Sort:"
+                buttonStyle={{ minWidth: 'auto', height: '28px', paddingLeft: '10px', paddingRight: '26px', fontSize: '11.5px', gap: '4px' }}
+                menuStyle={{ left: 'auto', right: 0, minWidth: '150px' }}
+              />
+            )}
+
+            <button
+              type="button"
+              className="cc-action-btn cc-export-btn vmm-ov-excel-btn"
+              onClick={() => exportScorecardToExcel(sortedRows, permissions)}
+              disabled={sortedRows.length === 0}
+              title={isWarehouseOnly ? 'Export DC Dispatch Scorecard to Excel' : 'Export Store Scorecard to Excel'}
+            >
+              <Download size={13} />
+              <span>Excel</span>
+            </button>
+          </div>
         </div>
 
         {isMobile ? (
@@ -689,7 +763,11 @@ export default function OverviewSection({ onJumpToSection }) {
               {sortedRows.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="cc-data-grid-empty-cell">
-                    <span className="vmm-empty-scorecard">No store records available yet.</span>
+                    <span className="vmm-empty-scorecard">
+                      {statusFilter === 'all'
+                        ? 'No store records available yet.'
+                        : `No ${statusFilter === 'green' ? 'healthy' : statusFilter === 'amber' ? 'warning' : 'critical'} stores found.`}
+                    </span>
                   </td>
                 </tr>
               ) : (
