@@ -131,7 +131,15 @@ export function useCycleCountMetrics(rawData) {
       };
     });
 
-    const inProgressCount = parsedData.filter(row => row.durationMins === null).length;
+    const hasTimeValue = (val) => {
+      if (val === null || val === undefined) return false;
+      const trimmed = String(val).trim();
+      return trimmed !== '' && trimmed !== 'NA' && trimmed !== '—' && trimmed !== '-';
+    };
+
+    const inProgressCount = parsedData.filter(
+      row => hasTimeValue(row.Start_DateTime) && !hasTimeValue(row.END_DateTime)
+    ).length;
 
 
     const avgDuration = validDurationCount > 0 ? totalDuration / validDurationCount : null;
