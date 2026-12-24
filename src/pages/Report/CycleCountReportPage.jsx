@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
@@ -176,6 +177,7 @@ export default function CycleCountReportPage() {
           }}
         >
           {val}
+          {val && <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
         </span>
       ) 
     },

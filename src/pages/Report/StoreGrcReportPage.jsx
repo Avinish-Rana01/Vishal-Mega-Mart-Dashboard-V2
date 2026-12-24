@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Building2, Store, Clock, AlertTriangle } from 'lucide-react';
+import { Building2, Store, Clock, AlertTriangle, ExternalLink } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
 import SearchableDropdown from '../../components/common/SearchableDropdown';
@@ -263,6 +263,7 @@ export default function StoreGrcReportPage() {
         title={`Click to view ${titleText} in GRC Report (Status: ${status})`}
       >
         {displayVal}
+        <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
       </span>
     );
   };
@@ -308,6 +309,7 @@ export default function StoreGrcReportPage() {
             title="Click to view Pending HUs in GRC Report (Status: 3)"
           >
             {typeof val === 'number' ? val.toLocaleString('en-IN') : val}
+            <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
           </span>
         );
       }
@@ -333,6 +335,7 @@ export default function StoreGrcReportPage() {
             title="Click to view Wrong HUs in GRC Report (Status: 0)"
           >
             {typeof val === 'number' ? val.toLocaleString('en-IN') : val}
+            <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
           </span>
         );
       }

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RefreshCw, Search, ClipboardList, Calendar, Clock, Hourglass, Filter, Download } from 'lucide-react';
+import { RefreshCw, Search, ClipboardList, Calendar, Clock, Hourglass, Filter, Download, ExternalLink } from 'lucide-react';
 import KpiCard2 from '../../../components/charts/KpiCard2';
 import LiveTickerValue from '../../../components/common/LiveTickerValue';
 import SectionHeader, { DateBadge } from '../../../components/common/SectionHeader';
@@ -823,6 +823,7 @@ export default function CycleCountSection() {
                 }}
               >
                 {row.STORE_CODE || '—'}
+                {row.STORE_CODE && <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
                 {row.STORE_NAME && (
                   <div className="cc-row-tooltip">
                     {row.STORE_NAME}
@@ -842,6 +843,7 @@ export default function CycleCountSection() {
                 onClick={() => handleRowClick(row)}
               >
                 {row.REF_NO || '—'}
+                {row.REF_NO && <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
               </span>
             </td>
             <td className="cc-data-grid-td">{row.formattedDate || '—'}</td>

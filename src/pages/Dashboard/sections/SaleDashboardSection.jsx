@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, ExternalLink } from 'lucide-react';
 import './SaleDashboardSection.css';
 import { useNavigate } from 'react-router-dom';
 import { useSaleDashboard } from '../../../hooks/useDashboardData';
@@ -399,6 +399,7 @@ export default function SaleDashboardSection() {
               >
                 <span>
                   {row.STORE || '—'}
+                  {row.STORE && <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
                 </span>
                 {row.STORE_NAME && (
                   <div className="cc-row-tooltip">
@@ -418,6 +419,7 @@ export default function SaleDashboardSection() {
                 title="Click to view POS Sale details"
               >
                 {Number(row.TOTAL_DPOS_SALE || 0).toLocaleString('en-IN')}
+                <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
               </span>
             </td>
             <td className="cc-data-grid-td">
@@ -428,6 +430,7 @@ export default function SaleDashboardSection() {
                 title="Click to view RFID Checkout details"
               >
                 {Number(row.TOTAL_RFID_CHECKOUT || 0).toLocaleString('en-IN')}
+                <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
               </span>
             </td>
             <td className="cc-data-grid-td">
@@ -443,6 +446,7 @@ export default function SaleDashboardSection() {
                 title="Click to view Manual Sale details"
               >
                 {Number(row.TOTAL_MANUAL_SALE || 0).toLocaleString('en-IN')}
+                <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
               </span>
             </td>
           </motion.tr>

@@ -624,9 +624,7 @@ export default function TotalDposSalePage() {
               <BackButton
                 onClick={() => navigate('/reports/store-sale', {
                   state: {
-                    store: appliedFilters.store,
-                    fromDate: appliedFilters.fromDate,
-                    toDate: appliedFilters.toDate
+                    store: appliedFilters.store
                   }
                 })}
                 label="Back to Sale Summary"

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, Sparkles } from 'lucide-react';
+import { CheckCircle, Sparkles, ExternalLink } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
 import CustomDatePicker from '../../components/common/CustomDatePicker';
@@ -226,6 +226,7 @@ export default function TagCleaningReportPage() {
             title="Click to view store-level breakdown"
           >
             {Number(qty).toLocaleString('en-IN')}
+            <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
           </span>
         );
       }
@@ -262,6 +263,7 @@ export default function TagCleaningReportPage() {
             title="Click to view store-level breakdown"
           >
             {Number(qty).toLocaleString('en-IN')}
+            <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
           </span>
         );
       }

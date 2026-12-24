@@ -596,6 +596,7 @@ export default function StoreValidationSection() {
                     title="Click to view Store GRC Report"
                   >
                     {row.STORE || '—'}
+                    {row.STORE && <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
                     {row.STORE_NAME && (
                       <div className="cc-row-tooltip">
                         {row.STORE_NAME}
@@ -614,6 +615,7 @@ export default function StoreValidationSection() {
                     title="Click to view Validated HUs in GRC Report (Status: 1)"
                   >
                     {validated.toLocaleString('en-IN')}
+                    <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                   </span>
                 </td>
                 <td className="cc-data-grid-td">
@@ -624,6 +626,7 @@ export default function StoreValidationSection() {
                     title="Click to view HHT Validated in GRC Report (Status: 2)"
                   >
                     {hhtValidated.toLocaleString('en-IN')}
+                    <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                   </span>
                 </td>
                 <td className="cc-data-grid-td">
@@ -635,6 +638,7 @@ export default function StoreValidationSection() {
                       style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', minWidth: '54px', background: '#fef3c7', color: '#d97706', fontWeight: 700, borderRadius: '6px', padding: '2px 6px', fontSize: '11px' }}
                     >
                       {pending.toLocaleString('en-IN')}
+                      <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                     </span>
                   ) : (
                     <span
@@ -655,6 +659,7 @@ export default function StoreValidationSection() {
                       style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', minWidth: '54px', background: '#fee2e2', color: '#dc2626', fontWeight: 700, borderRadius: '6px', padding: '2px 6px', fontSize: '11px' }}
                     >
                       ✕ {wrong.toLocaleString('en-IN')}
+                      <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                     </span>
                   ) : (
                     <span

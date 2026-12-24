@@ -241,7 +241,7 @@ export default function HuSummaryReportPage() {
       render: (val, row) => {
         const hu = val || row?.hU_NUMBER || row?.HU_No || row?.hU_NO || row?.HU_NO || '—';
         return (
-          <span style={{ color: '#3b82f6', fontWeight: 600, textDecoration: 'none' }}>
+          <span style={{ color: '#0f172a', fontWeight: 500, textDecoration: 'none' }}>
             {hu}
           </span>
         );

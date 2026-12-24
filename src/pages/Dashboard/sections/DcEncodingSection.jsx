@@ -121,6 +121,8 @@ export default function DcEncodingSection() {
                 tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}
               />
               <Tooltip
+                allowEscapeViewBox={{ x: false, y: false }}
+                wrapperStyle={{ pointerEvents: 'none', zIndex: 20 }}
                 cursor={{ fill: 'rgba(241,245,249,0.7)' }}
                 contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', fontSize: '13px' }}
                 formatter={(value) => value.toLocaleString('en-IN')}
@@ -194,7 +196,7 @@ export default function DcEncodingSection() {
             rightContent={
               <NeuromorphicButton 
                 value="View Summary" 
-                icon={<Icons.ArrowUpRight size={12} />} 
+                icon={<Icons.ExternalLink size={12} />} 
                 onClick={() => navigate('/reports/dc-encoding-summary')}
               />
             }

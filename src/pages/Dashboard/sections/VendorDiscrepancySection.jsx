@@ -24,11 +24,16 @@ const parseNum = (val) => {
   return Number.isNaN(n) ? 0 : n;
 };
 
-// Helper to truncate long vendor names with ellipsis on chart axis
+// Helper to truncate long vendor names to max 2 words with ellipsis on chart axis
 const formatVendorTick = (name) => {
   if (!name) return '';
-  const trimmed = String(name).trim();
-  return trimmed.length > 22 ? `${trimmed.substring(0, 20)}...` : trimmed;
+  const words = String(name).trim().split(/\s+/);
+  if (words.length > 2) {
+    const twoWords = words.slice(0, 2).join(' ');
+    return twoWords.length > 16 ? `${twoWords.substring(0, 14)}...` : `${twoWords}...`;
+  }
+  const joined = words.join(' ');
+  return joined.length > 16 ? `${joined.substring(0, 14)}...` : joined;
 };
 
 const VOLUME_SORT_OPTIONS = [
@@ -315,7 +320,7 @@ export default function VendorDiscrepancySection() {
                 />
                 <NeuromorphicButton 
                   value="View Summary" 
-                  icon={<Icons.ArrowUpRight size={12} />} 
+                  icon={<Icons.ExternalLink size={12} />} 
                   onClick={() => {
                     saveDashboardReturnPoint('vendor_discrepancy');
                     navigate('/reports/vendor-discrepancy-summary');

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import './ViewDetailsButton.css';
 
 /**
@@ -33,7 +33,7 @@ export default function ViewDetailsButton({
       {...rest}
     >
       <span className="vmm-view-details-btn__label">{label}</span>
-      <ArrowUpRight size={13} strokeWidth={2.4} className="vmm-view-details-btn__icon" />
+      <ExternalLink size={12} strokeWidth={2.2} className="vmm-view-details-btn__icon" />
     </button>
   );
 }

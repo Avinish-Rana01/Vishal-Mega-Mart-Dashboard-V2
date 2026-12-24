@@ -141,7 +141,7 @@ export default function ComposedChart({
                         x={0} 
                         y={0} 
                         dy={effectiveAngle !== 0 ? 12 : 16}
-                        dx={effectiveAngle !== 0 ? -4 : 0}
+                        dx={effectiveAngle !== 0 ? -4 : -5}
                         textAnchor={effectiveAngle !== 0 ? 'end' : 'middle'}
                         fill="#2563eb"
                         fontSize={11}
@@ -149,8 +149,19 @@ export default function ComposedChart({
                         transform={effectiveAngle !== 0 ? `rotate(${effectiveAngle})` : ''}
                       >
                         {textVal}
-                        <tspan dx={2} dy={-2} fontSize={9} fill="#2563eb">↗</tspan>
                       </text>
+                      <g
+                        transform={`translate(${effectiveAngle !== 0 ? 2 : Math.round(String(textVal || '').length * 3.1 + 1)}, ${effectiveAngle !== 0 ? 2 : 6}) scale(0.42)`}
+                        stroke="#2563eb"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                      >
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                      </g>
                     </g>
                   );
                 }

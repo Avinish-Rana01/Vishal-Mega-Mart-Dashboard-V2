@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Search, RotateCcw, Tag, Package, FileText, FileSpreadsheet } from 'lucide-react';
+import { Search, RotateCcw, Tag, Package, FileText, FileSpreadsheet, ExternalLink } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
 import SearchableDropdown from '../../components/common/SearchableDropdown';
@@ -223,10 +223,12 @@ export default function StoreSaleReportPage() {
       render: (val, row) => (
         <span 
           className="store-sale-link"
+          style={{ color: '#3B82F6', fontWeight: 600, cursor: 'pointer' }}
           onClick={() => handleDrillDown(row, 'TOTAL_DPOS_SALE')}
           title="Click to view POS Sale item details"
         >
           {Number(val || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -237,10 +239,12 @@ export default function StoreSaleReportPage() {
       render: (val, row) => (
         <span 
           className="store-sale-link"
+          style={{ color: '#3B82F6', fontWeight: 600, cursor: 'pointer' }}
           onClick={() => handleDrillDown(row, 'TOTAL_RFID_CHECKOUT')}
           title="Click to view RFID Checkout item details"
         >
           {Number(val || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -257,10 +261,12 @@ export default function StoreSaleReportPage() {
       render: (val, row) => (
         <span 
           className="store-sale-link"
+          style={{ color: '#3B82F6', fontWeight: 600, cursor: 'pointer' }}
           onClick={() => handleDrillDown(row, 'TOTAL_MANUAL_SALE')}
           title="Click to view Manual Sale item details"
         >
           {Number(val || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     }

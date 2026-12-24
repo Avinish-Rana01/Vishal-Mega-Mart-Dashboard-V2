@@ -57,24 +57,33 @@ export default function DcValidationSection() {
     });
   };
 
-  const handleHuClick = (row, status) => {
-    const storeCode = row.Reciving_Plant || row.Store_Code || '';
-    if (!storeCode) return;
-
+  const getRowDate = (row) => {
+    const raw = row?.DATE || row?.Date || row?.date;
+    if (raw) {
+      const parsed = String(raw).trim().split('T')[0].split(' ')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(parsed)) return parsed;
+    }
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
-    const todayFormatted = `${year}-${month}-${day}`;
+    return `${year}-${month}-${day}`;
+  };
+
+  const handleHuClick = (row, status) => {
+    const storeCode = row.Reciving_Plant || row.Store_Code || '';
+    if (!storeCode) return;
+
+    const targetDate = getRowDate(row);
 
     saveDashboardReturnPoint('dc_validation');
     navigate('/reports/hu-report', {
       state: {
         receivingPlant: storeCode,
         huStatus: status, // '1' for Processed, '0' for Unprocessed
-        fromDate: todayFormatted,
-        toDate: todayFormatted,
-        date: todayFormatted
+        fromDate: targetDate,
+        toDate: targetDate,
+        date: targetDate
       }
     });
   };
@@ -83,18 +92,14 @@ export default function DcValidationSection() {
     const storeCode = row.Reciving_Plant || row.Store_Code || '';
     if (!storeCode) return;
 
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    const todayFormatted = `${year}-${month}-${day}`;
+    const targetDate = getRowDate(row);
 
     saveDashboardReturnPoint('dc_validation');
     navigate('/reports/allocated-store-report', {
       state: {
         storeCode: storeCode,
-        fromDate: todayFormatted,
-        toDate: todayFormatted
+        fromDate: targetDate,
+        toDate: targetDate
       }
     });
   };
@@ -324,7 +329,7 @@ export default function DcValidationSection() {
             />
             <NeuromorphicButton 
               value="View Summary" 
-              icon={<Icons.ArrowUpRight size={12} />} 
+              icon={<Icons.ExternalLink size={12} />} 
               onClick={() => {
                 saveDashboardReturnPoint('dc_validation');
                 navigate('/reports/hu-summary');
@@ -363,6 +368,7 @@ export default function DcValidationSection() {
                 <div className="cc-row-tooltip-wrapper dc-clickable-cell">
                   <span style={{ color: '#2563eb', fontWeight: 700 }}>
                     {row.Reciving_Plant || '—'}
+                    {row.Reciving_Plant && <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
                   </span>
                   {row.STORE_NAME && (
                     <div className="cc-row-tooltip">
@@ -381,6 +387,7 @@ export default function DcValidationSection() {
                   style={{ color: COLOR_PROCESSED, fontWeight: 700 }}
                 >
                   {processed.toLocaleString('en-IN')}
+                  <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                 </span>
               </td>
               <td 
@@ -392,6 +399,7 @@ export default function DcValidationSection() {
                 {unprocessed > 0 ? (
                   <span className="dc-clickable-cell" style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', background: '#eff6ff', color: '#3B82F6', fontWeight: 700, borderRadius: '4px', padding: '1px 6px', fontSize: '11px' }}>
                     {unprocessed.toLocaleString('en-IN')}
+                    <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                   </span>
                 ) : (
                   <span className="vmm-cursor-blocked" style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '4px', padding: '1px 6px', fontSize: '11px' }}>✓ Clear</span>
@@ -407,6 +415,7 @@ export default function DcValidationSection() {
                   style={{ color: '#0ea5e9', fontWeight: 700 }}
                 >
                   {articles.toLocaleString('en-IN')}
+                  <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
                 </span>
               </td>
             </tr>

@@ -229,10 +229,12 @@ export default function DcReportPage() {
       render: (val, row) => (
         <span
           className="dc-drilldown-link"
+          style={{ color: '#10B981', fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }}
           onClick={() => handleNavigateToHuReport(row, '1')}
           title="Click to view Processed HU details"
         >
-          {numRenderer(val ?? 0)}
+          {Number(val ?? 0).toLocaleString('en-IN')}
+          <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -243,10 +245,12 @@ export default function DcReportPage() {
       render: (val, row) => (
         <span
           className="dc-drilldown-link"
+          style={{ color: '#3B82F6', fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }}
           onClick={() => handleNavigateToHuReport(row, '0')}
           title="Click to view Unprocessed HU details"
         >
-          {numRenderer(val ?? 0)}
+          {Number(val ?? 0).toLocaleString('en-IN')}
+          <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -257,10 +261,12 @@ export default function DcReportPage() {
       render: (val, row) => (
         <span
           className="dc-drilldown-link"
+          style={{ color: '#0ea5e9', fontWeight: 700, cursor: 'pointer', textDecoration: 'none' }}
           onClick={() => handleNavigateToAllocatedStoreReport(row)}
           title="Click to view Allocated Store Report"
         >
-          {numRenderer(val ?? 0)}
+          {Number(val ?? 0).toLocaleString('en-IN')}
+          <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     }

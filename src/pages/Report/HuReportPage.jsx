@@ -249,6 +249,7 @@ export default function HuReportPage() {
       render: (val, row) => (
         <span
           className="hu-drilldown-link"
+          style={{ textDecoration: 'none' }}
           title={`Click to view details for HU: ${val}`}
           onClick={(e) => {
             e.stopPropagation();
@@ -256,6 +257,7 @@ export default function HuReportPage() {
           }}
         >
           {val || '—'}
+          {val && <Icons.ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />}
         </span>
       )
     },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Tags, ArrowUpRight } from 'lucide-react';
+import { Tags, ExternalLink } from 'lucide-react';
 import './TagManagementSection.css';
 import { useTagCharts } from '../../../hooks/useDashboardData';
 import KpiCard2 from '../../../components/charts/KpiCard2';
@@ -169,7 +169,7 @@ export default function TagManagementSection() {
             <h3 className="ds-card-title" style={{ margin: 0 }}>Tag Recycling Distribution</h3>
             <NeuromorphicButton 
               value="View Summary" 
-              icon={<ArrowUpRight size={12} />} 
+              icon={<ExternalLink size={12} />} 
               onClick={(e) => {
                 if (e) e.stopPropagation();
                 saveDashboardReturnPoint('tag_management');

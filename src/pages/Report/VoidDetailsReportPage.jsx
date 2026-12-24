@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Ban, CheckCircle, MinusCircle } from 'lucide-react';
+import { Ban, CheckCircle, MinusCircle, ExternalLink } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
 import SearchableDropdown from '../../components/common/SearchableDropdown';
@@ -176,7 +176,8 @@ export default function VoidDetailsReportPage() {
           className="report-link-action"
           onClick={() => handleNavigateToRecon(row)}
         >
-          {numRenderer(val)}
+          {Number(val || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -185,7 +186,8 @@ export default function VoidDetailsReportPage() {
           className="report-link-action"
           onClick={() => handleNavigateToRecon(row)}
         >
-          {numRenderer(val)}
+          {Number(val || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -194,7 +196,8 @@ export default function VoidDetailsReportPage() {
           className="report-link-action-danger"
           onClick={() => handleNavigateToRecon(row)}
         >
-          {numRenderer(val)}
+          {Number(val || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { RotateCcw, CheckCircle, MinusCircle } from 'lucide-react';
+import { RotateCcw, CheckCircle, MinusCircle, ExternalLink } from 'lucide-react';
 import AppLayout from '../../components/layout/AppLayout';
 import ReportDataTableCard from '../../components/common/ReportDataTableCard';
 import SearchableDropdown from '../../components/common/SearchableDropdown';
@@ -174,7 +174,8 @@ export default function ReturnDetailsReportPage() {
           className="report-link-action"
           onClick={() => handleNavigateToRecon(row)}
         >
-          {numRenderer(val ?? row.QTY)}
+          {Number((val ?? row.QTY) || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -183,7 +184,8 @@ export default function ReturnDetailsReportPage() {
           className="report-link-action"
           onClick={() => handleNavigateToRecon(row)}
         >
-          {numRenderer(val ?? row.ENCODED_QTY)}
+          {Number((val ?? row.ENCODED_QTY) || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
@@ -192,7 +194,8 @@ export default function ReturnDetailsReportPage() {
           className="report-link-action-danger"
           onClick={() => handleNavigateToRecon(row)}
         >
-          {numRenderer(val ?? row.DIFF_QTY)}
+          {Number((val ?? row.DIFF_QTY) || 0).toLocaleString('en-IN')}
+          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     }
