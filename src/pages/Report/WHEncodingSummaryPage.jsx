@@ -277,7 +277,7 @@ export default function WHEncodingSummaryPage() {
         key: dataKey,
         label: label,
         subLabel: '↑ ENC',
-        render: (val, row) => numRenderer(row[dataKey] ?? val ?? 0)
+        render: (val, row) => Number(row[dataKey] ?? val ?? 0).toLocaleString('en-IN')
       });
     });
 

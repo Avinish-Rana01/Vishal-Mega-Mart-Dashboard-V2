@@ -15,7 +15,6 @@ import {
   Check,
   Info,
   ChevronRight,
-  ExternalLink,
   Calendar,
   X,
 } from 'lucide-react';
@@ -135,19 +134,11 @@ export default function OverviewSection({ onJumpToSection }) {
   const [showScoreInfo, setShowScoreInfo] = useState(false);
   const [showStatusLegend, setShowStatusLegend] = useState(true);
   const [hoverTip, setHoverTip] = useState(null);
+  const [cellModal, setCellModal] = useState(null);
   const [whyModalRow, setWhyModalRow] = useState(null);
   const scoreInfoRef = useRef(null);
 
-  useEffect(() => {
-    if (!whyModalRow) return undefined;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setWhyModalRow(null);
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [whyModalRow]);
-
-  const showCellReason = useCallback((e, title, items, { badge = null, hint = null } = {}) => {
+  const showCellReason = useCallback((e, title, items, { badge = null } = {}) => {
     if (!items || items.length === 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
     setHoverTip({
@@ -157,12 +148,30 @@ export default function OverviewSection({ onJumpToSection }) {
       title,
       badge,
       items,
-      hint,
+      hint: null,
     });
   }, []);
 
   const hideCellReason = useCallback(() => {
     setHoverTip(null);
+  }, []);
+
+  useEffect(() => {
+    if (!whyModalRow && !cellModal) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setWhyModalRow(null);
+        setCellModal(null);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [whyModalRow, cellModal]);
+
+  const openCellModal = useCallback((e, { storeCode, storeName, title, badge = null, statusTier = 'neutral', items = [] }) => {
+    if (e) e.stopPropagation();
+    if (!items || items.length === 0) return;
+    setCellModal({ storeCode, storeName, title, badge, statusTier, items });
   }, []);
 
   useEffect(() => {
@@ -290,10 +299,8 @@ export default function OverviewSection({ onJumpToSection }) {
     });
   };
 
-  const jump = (e, sectionKey, storeCode) => {
+  const jump = (e) => {
     if (e) e.stopPropagation();
-    if (!sectionKey || !permissions[sectionKey] || !onJumpToSection) return;
-    onJumpToSection(sectionKey, storeCode);
   };
 
   if (isLoading && !rawData) {
@@ -740,13 +747,12 @@ export default function OverviewSection({ onJumpToSection }) {
         ) : (
         <div
           className={`vmm-ov-table-scroll${sortedRows.length <= 6 ? ' vmm-ov-table-scroll--fit' : ''}`}
-          onScroll={hideCellReason}
         >
           <table className="vmm-ov-table">
             <thead>
               <tr>
-                {renderSortableTh('status', 'STATUS')}
                 {renderSortableTh('store', 'STORE')}
+                {renderSortableTh('status', 'STATUS')}
                 {!isWarehouseOnly && renderSortableTh('score', 'SCORE', 'vmm-ov-th-score')}
                 {permissions.live_stock && renderSortableTh('coverage', 'COVERAGE')}
                 {permissions.sale && renderSortableTh('checkout', 'CHECKOUT')}
@@ -848,21 +854,24 @@ export default function OverviewSection({ onJumpToSection }) {
                     <tr
                       key={row.storeCode}
                       className={`vmm-ov-tr${isUpdatedRow ? ' vmm-ov-tr--updated' : ''}`}
-                      onClick={(e) => {
-                        hideCellReason();
-                        jump(e, defaultJump, row.storeCode);
-                      }}
                     >
                       <td>
+                        <div className="vmm-ov-store-cell" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'default' }}>
+                          <span className="vmm-ov-store-code-badge">{row.storeCode}</span>
+                          {(() => {
+                            const cleanName = (row.storeName || '')
+                              .replace(new RegExp(`^${row.storeCode}\\s*[-–:]\\s*`, 'i'), '')
+                              .trim();
+                            return cleanName && cleanName.toUpperCase() !== row.storeCode.toUpperCase() ? (
+                              <span className="vmm-ov-store-name">{cleanName}</span>
+                            ) : null;
+                          })()}
+                        </div>
+                      </td>
+
+                      <td>
                         <span
-                          className={`vmm-ov-status-pill vmm-ov-status-pill--${row.statusTier} vmm-ov-hover-target`}
-                          onMouseEnter={(e) =>
-                            showCellReason(e, `${row.storeCode} · All Causes`, row.reasons, {
-                              badge: issueCount > 0 ? `${issueCount} ${issueCount === 1 ? 'issue' : 'issues'}` : 'Healthy',
-                              hint: 'Hover any value for its specific cause',
-                            })
-                          }
-                          onMouseLeave={hideCellReason}
+                          className={`vmm-ov-status-pill vmm-ov-status-pill--${row.statusTier}`}
                         >
                           {(row.statusTier === 'red' || row.statusTier === 'amber') && (
                             <AlertTriangle
@@ -884,33 +893,24 @@ export default function OverviewSection({ onJumpToSection }) {
                         </span>
                       </td>
 
-                      <td>
-                        <button
-                          type="button"
-                          className="vmm-ov-cell-link vmm-ov-store-cell"
-                          onClick={(e) => {
-                            hideCellReason();
-                            jump(e, defaultJump, row.storeCode);
-                          }}
-                          title={`Jump to ${row.storeName || row.storeCode} section`}
-                        >
-                          <span className="vmm-ov-store-code-badge">{row.storeCode}</span>
-                          {(() => {
-                            const cleanName = (row.storeName || '')
-                              .replace(new RegExp(`^${row.storeCode}\\s*[-–:]\\s*`, 'i'), '')
-                              .trim();
-                            return cleanName && cleanName.toUpperCase() !== row.storeCode.toUpperCase() ? (
-                              <span className="vmm-ov-store-name">{cleanName}</span>
-                            ) : null;
-                          })()}
-                        </button>
-                      </td>
-
                       {!isWarehouseOnly && (
                         <td className="vmm-ov-score-cell">
                           {row.score !== null ? (
-                            <span
-                              className="vmm-ov-score-hover vmm-ov-hover-target"
+                            <button
+                              type="button"
+                              className="vmm-ov-cell-link vmm-ov-score-hover"
+                              style={{ cursor: 'pointer' }}
+                              onClick={(e) => {
+                                hideCellReason();
+                                openCellModal(e, {
+                                  storeCode: row.storeCode,
+                                  storeName: row.storeName,
+                                  title: `${row.storeCode} · Score ${row.score}/100`,
+                                  badge: issueCount > 0 ? `${issueCount} ${issueCount === 1 ? 'cause' : 'causes'}` : 'Healthy',
+                                  statusTier: row.statusTier,
+                                  items: row.reasons,
+                                });
+                              }}
                               onMouseEnter={(e) =>
                                 showCellReason(e, `${row.storeCode} · Score ${row.score}/100`, row.reasons, {
                                   badge: issueCount > 0 ? `${issueCount} ${issueCount === 1 ? 'cause' : 'causes'}` : 'Healthy',
@@ -920,7 +920,7 @@ export default function OverviewSection({ onJumpToSection }) {
                             >
                               <span>{row.score}</span>
                               <span className="vmm-ov-score-denom">/100</span>
-                            </span>
+                            </button>
                           ) : (
                             <span className="vmm-ov-muted">—</span>
                           )}
@@ -935,13 +935,15 @@ export default function OverviewSection({ onJumpToSection }) {
                               className="vmm-ov-cell-link vmm-ov-coverage-wrap"
                               onClick={(e) => {
                                 hideCellReason();
-                                jump(e, 'live_stock', row.storeCode);
+                                openCellModal(e, {
+                                  storeCode: row.storeCode,
+                                  storeName: row.storeName,
+                                  title: `${row.storeCode} · Stock Coverage`,
+                                  statusTier: coverageReasons.length > 0 ? (row.coverageTier === 'red' ? 'red' : 'amber') : 'green',
+                                  items: coverageTipItems,
+                                });
                               }}
-                              onMouseEnter={(e) =>
-                                showCellReason(e, `${row.storeCode} · Stock Coverage`, coverageTipItems, {
-                                  hint: 'Click to open Live Stock',
-                                })
-                              }
+                              onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · Stock Coverage`, coverageTipItems)}
                               onMouseLeave={hideCellReason}
                             >
                               <span
@@ -954,7 +956,7 @@ export default function OverviewSection({ onJumpToSection }) {
                                 }`}
                               >
                                 <span>{row.coveragePct.toFixed(1)}%</span>
-                                <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
+                                
                               </span>
                             </button>
                           ) : (
@@ -977,17 +979,19 @@ export default function OverviewSection({ onJumpToSection }) {
                               }`}
                               onClick={(e) => {
                                 hideCellReason();
-                                jump(e, 'sale', row.storeCode);
+                                openCellModal(e, {
+                                  storeCode: row.storeCode,
+                                  storeName: row.storeName,
+                                  title: `${row.storeCode} · RFID Checkout`,
+                                  statusTier: saleReasons.length > 0 ? (row.checkoutPct < 50 ? 'red' : 'amber') : 'green',
+                                  items: saleTipItems,
+                                });
                               }}
-                              onMouseEnter={(e) =>
-                                showCellReason(e, `${row.storeCode} · RFID Checkout`, saleTipItems, {
-                                  hint: 'Click to open Sales & Checkout',
-                                })
-                              }
+                              onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · RFID Checkout`, saleTipItems)}
                               onMouseLeave={hideCellReason}
                             >
                               <span>{row.checkoutPct.toFixed(1)}%</span>
-                              <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
+                              
                             </button>
                           ) : (
                             <span className="vmm-ov-muted">—</span>
@@ -998,33 +1002,35 @@ export default function OverviewSection({ onJumpToSection }) {
                       {permissions.store_validation && (
                         <td>
                           {row.hasStoreValidation ? (
-                            <button
-                              type="button"
-                              className={`vmm-ov-cell-link ${
-                                row.huWrong > 0
-                                  ? 'vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--red'
-                                  : valReasons.length > 0
-                                    ? 'vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--amber'
-                                    : 'vmm-ov-num-zero'
-                              }`}
-                              onClick={(e) => {
-                                hideCellReason();
-                                jump(e, 'store_validation', row.storeCode);
-                              }}
-                              onMouseEnter={(e) =>
-                                showCellReason(e, `${row.storeCode} · Store Validation`, valTipItems, {
-                                  hint: 'Click to open Store Validation',
-                                })
-                              }
-                              onMouseLeave={hideCellReason}
-                            >
-                              <span>{formatIn(row.validationPending)}</span>
-                              {row.huWrong > 0 || valReasons.length > 0 ? (
-                                <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
-                              ) : (
+                            row.validationPending > 0 || row.huWrong > 0 || valReasons.length > 0 ? (
+                              <button
+                                type="button"
+                                className={`vmm-ov-cell-link ${
+                                  row.huWrong > 0
+                                    ? 'vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--red'
+                                    : 'vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--amber'
+                                }`}
+                                onClick={(e) => {
+                                  hideCellReason();
+                                  openCellModal(e, {
+                                    storeCode: row.storeCode,
+                                    storeName: row.storeName,
+                                    title: `${row.storeCode} · Store Validation`,
+                                    statusTier: row.huWrong > 0 ? 'red' : 'amber',
+                                    items: valTipItems,
+                                  });
+                                }}
+                                onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · Store Validation`, valTipItems)}
+                                onMouseLeave={hideCellReason}
+                              >
+                                <span>{formatIn(row.validationPending)}</span>
+                              </button>
+                            ) : (
+                              <span className="vmm-ov-num-zero vmm-cursor-blocked">
+                                <span>{formatIn(row.validationPending)}</span>
                                 <Check size={11} strokeWidth={2.75} className="vmm-ov-zero-icon" aria-hidden="true" />
-                              )}
-                            </button>
+                              </span>
+                            )
                           ) : (
                             <span className="vmm-ov-muted">—</span>
                           )}
@@ -1036,61 +1042,61 @@ export default function OverviewSection({ onJumpToSection }) {
                           {(row.hasVoid || row.hasReturn) ? (
                             <span className="vmm-ov-void-ret-wrap">
                               {permissions.void && (
-                                <button
-                                  type="button"
-                                  className={`vmm-ov-cell-link ${
-                                    voidReasons.length > 0
-                                      ? 'vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--amber'
-                                      : 'vmm-ov-num-zero'
-                                  }`}
-                                  onClick={(e) => {
-                                    hideCellReason();
-                                    jump(e, 'void', row.storeCode);
-                                  }}
-                                  onMouseEnter={(e) =>
-                                    showCellReason(e, `${row.storeCode} · Void Pending`, voidTipItems, {
-                                      hint: 'Click to open Void Dashboard',
-                                    })
-                                  }
-                                  onMouseLeave={hideCellReason}
-                                >
-                                  <span>{formatIn(row.voidPending)}</span>
-                                  {voidReasons.length > 0 ? (
-                                    <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
-                                  ) : (
+                                row.voidPending > 0 || voidReasons.length > 0 ? (
+                                  <button
+                                    type="button"
+                                    className="vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--amber"
+                                    onClick={(e) => {
+                                      hideCellReason();
+                                      openCellModal(e, {
+                                        storeCode: row.storeCode,
+                                        storeName: row.storeName,
+                                        title: `${row.storeCode} · Void Pending`,
+                                        statusTier: 'amber',
+                                        items: voidTipItems,
+                                      });
+                                    }}
+                                    onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · Void Pending`, voidTipItems)}
+                                    onMouseLeave={hideCellReason}
+                                  >
+                                    <span>{formatIn(row.voidPending)}</span>
+                                  </button>
+                                ) : (
+                                  <span className="vmm-ov-num-zero vmm-cursor-blocked">
+                                    <span>{formatIn(row.voidPending)}</span>
                                     <Check size={11} strokeWidth={2.75} className="vmm-ov-zero-icon" aria-hidden="true" />
-                                  )}
-                                </button>
+                                  </span>
+                                )
                               )}
                               {permissions.void && permissions.return && (
                                 <span className="vmm-ov-slash">/</span>
                               )}
                               {permissions.return && (
-                                <button
-                                  type="button"
-                                  className={`vmm-ov-cell-link ${
-                                    returnReasons.length > 0
-                                      ? 'vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--amber'
-                                      : 'vmm-ov-num-zero'
-                                  }`}
-                                  onClick={(e) => {
-                                    hideCellReason();
-                                    jump(e, 'return', row.storeCode);
-                                  }}
-                                  onMouseEnter={(e) =>
-                                    showCellReason(e, `${row.storeCode} · Return Pending`, returnTipItems, {
-                                      hint: 'Click to open Return Dashboard',
-                                    })
-                                  }
-                                  onMouseLeave={hideCellReason}
-                                >
-                                  <span>{formatIn(row.returnPending)}</span>
-                                  {returnReasons.length > 0 ? (
-                                    <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
-                                  ) : (
+                                row.returnPending > 0 || returnReasons.length > 0 ? (
+                                  <button
+                                    type="button"
+                                    className="vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--amber"
+                                    onClick={(e) => {
+                                      hideCellReason();
+                                      openCellModal(e, {
+                                        storeCode: row.storeCode,
+                                        storeName: row.storeName,
+                                        title: `${row.storeCode} · Return Pending`,
+                                        statusTier: 'amber',
+                                        items: returnTipItems,
+                                      });
+                                    }}
+                                    onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · Return Pending`, returnTipItems)}
+                                    onMouseLeave={hideCellReason}
+                                  >
+                                    <span>{formatIn(row.returnPending)}</span>
+                                  </button>
+                                ) : (
+                                  <span className="vmm-ov-num-zero vmm-cursor-blocked">
+                                    <span>{formatIn(row.returnPending)}</span>
                                     <Check size={11} strokeWidth={2.75} className="vmm-ov-zero-icon" aria-hidden="true" />
-                                  )}
-                                </button>
+                                  </span>
+                                )
                               )}
                             </span>
                           ) : (
@@ -1105,22 +1111,18 @@ export default function OverviewSection({ onJumpToSection }) {
                             <button
                               type="button"
                               className="vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--green"
-                              onClick={(e) => {
-                                hideCellReason();
-                                jump(e, 'dc_validation', row.storeCode);
-                              }}
-                              onMouseEnter={(e) =>
-                                showCellReason(
-                                  e,
-                                  `${row.storeCode} · DC Processed HUs`,
-                                  [{ text: `${formatIn(row.dcProcessed)} HUs processed (${formatIn(row.dcProcessedArticleQty)} articles)`, severity: 'green' }],
-                                  { hint: 'Click to open DC Validation' }
-                                )
+                              onClick={(e) =>
+                                openCellModal(e, {
+                                  storeCode: row.storeCode,
+                                  storeName: row.storeName,
+                                  title: `${row.storeCode} · DC Processed HUs`,
+                                  statusTier: 'green',
+                                  items: [{ text: `${formatIn(row.dcProcessed)} HUs processed (${formatIn(row.dcProcessedArticleQty)} articles)`, severity: 'green' }],
+                                })
                               }
-                              onMouseLeave={hideCellReason}
                             >
                               <span>{formatIn(row.dcProcessed)}</span>
-                              <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
+                              
                             </button>
                           ) : (
                             <span className="vmm-ov-muted">—</span>
@@ -1131,31 +1133,31 @@ export default function OverviewSection({ onJumpToSection }) {
                       {permissions.dc_validation && (
                         <td>
                           {row.hasDcValidation ? (
-                            <button
-                              type="button"
-                              className={`vmm-ov-cell-link ${
-                                dcReasons.length > 0
-                                  ? `vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--${row.dcUnprocessed >= 5 ? 'red' : 'amber'}`
-                                  : 'vmm-ov-num-zero'
-                              }`}
-                              onClick={(e) => {
-                                hideCellReason();
-                                jump(e, 'dc_validation', row.storeCode);
-                              }}
-                              onMouseEnter={(e) =>
-                                showCellReason(e, `${row.storeCode} · DC Unprocessed HUs`, dcTipItems, {
-                                  hint: 'Click to open DC Validation',
-                                })
-                              }
-                              onMouseLeave={hideCellReason}
-                            >
-                              <span>{formatIn(row.dcUnprocessed)}</span>
-                              {dcReasons.length > 0 ? (
-                                <ExternalLink size={11} className="vmm-ov-ext-icon" aria-hidden="true" />
-                              ) : (
+                            row.dcUnprocessed > 0 || dcReasons.length > 0 ? (
+                              <button
+                                type="button"
+                                className={`vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--${row.dcUnprocessed >= 5 ? 'red' : 'amber'}`}
+                                onClick={(e) => {
+                                  hideCellReason();
+                                  openCellModal(e, {
+                                    storeCode: row.storeCode,
+                                    storeName: row.storeName,
+                                    title: `${row.storeCode} · DC Unprocessed HUs`,
+                                    statusTier: row.dcUnprocessed >= 5 ? 'red' : 'amber',
+                                    items: dcTipItems,
+                                  });
+                                }}
+                                onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · DC Unprocessed HUs`, dcTipItems)}
+                                onMouseLeave={hideCellReason}
+                              >
+                                <span>{formatIn(row.dcUnprocessed)}</span>
+                              </button>
+                            ) : (
+                              <span className="vmm-ov-num-zero vmm-cursor-blocked">
+                                <span>{formatIn(row.dcUnprocessed)}</span>
                                 <Check size={11} strokeWidth={2.75} className="vmm-ov-zero-icon" aria-hidden="true" />
-                              )}
-                            </button>
+                              </span>
+                            )
                           ) : (
                             <span className="vmm-ov-muted">—</span>
                           )}
@@ -1178,16 +1180,15 @@ export default function OverviewSection({ onJumpToSection }) {
                             <button
                               type="button"
                               className="vmm-ov-cell-link vmm-ov-cycle-cell"
-                              onClick={(e) => {
-                                hideCellReason();
-                                jump(e, 'cycle_count', row.storeCode);
-                              }}
-                              onMouseEnter={(e) =>
-                                showCellReason(e, `${row.storeCode} · Cycle Count`, cycleTipItems, {
-                                  hint: 'Click to open Cycle Count',
+                              onClick={(e) =>
+                                openCellModal(e, {
+                                  storeCode: row.storeCode,
+                                  storeName: row.storeName,
+                                  title: `${row.storeCode} · Cycle Count`,
+                                  statusTier: 'green',
+                                  items: cycleTipItems,
                                 })
                               }
-                              onMouseLeave={hideCellReason}
                             >
                               {row.lastCycleCount && row.lastCycleCount !== '—' && (
                                 <Calendar size={13} className="vmm-ov-cycle-cal-icon" aria-hidden="true" />
@@ -1207,7 +1208,6 @@ export default function OverviewSection({ onJumpToSection }) {
                             className={`vmm-ov-cell-link vmm-ov-why-pill vmm-ov-why-pill--${primaryReason.severity}`}
                             onClick={(e) => {
                               e.stopPropagation();
-                              hideCellReason();
                               setWhyModalRow(row);
                             }}
                           >
@@ -1223,15 +1223,12 @@ export default function OverviewSection({ onJumpToSection }) {
                                 )}
                               </span>
                               <span className="vmm-ov-why-text">
-                                {primaryReason.severity === 'green' &&
-                                primaryReason.text === 'All tracked RFID metrics within target thresholds'
-                                  ? 'All metrics within target'
-                                  : primaryReason.text}
+                                Reason
                               </span>
                             </span>
                             <span className="vmm-ov-why-end">
-                              {extraIssueCount > 0 && (
-                                <span className="vmm-ov-why-more">+{extraIssueCount}</span>
+                              {issueCount > 0 && (
+                                <span className="vmm-ov-why-more">{issueCount}</span>
                               )}
                               <ChevronRight size={13} className="vmm-ov-why-chevron" aria-hidden="true" />
                             </span>
@@ -1479,6 +1476,61 @@ export default function OverviewSection({ onJumpToSection }) {
         </section>
       )} */}
 
+      {cellModal && createPortal(
+        <div
+          className="vmm-ov-why-modal-backdrop"
+          onClick={() => setCellModal(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={cellModal.title}
+        >
+          <div className="vmm-ov-why-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="vmm-ov-why-modal-head">
+              <div className="vmm-ov-why-modal-title-wrap">
+                <span className="vmm-ov-why-modal-store-name">{cellModal.title}</span>
+                {cellModal.badge && (
+                  <span
+                    className={`vmm-ov-why-modal-status vmm-ov-why-modal-status--${cellModal.statusTier || 'neutral'}`}
+                  >
+                    {cellModal.badge}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="vmm-ov-why-modal-close"
+                onClick={() => setCellModal(null)}
+                aria-label="Close details modal"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="vmm-ov-why-modal-list">
+              {cellModal.items.map((item, idx) => (
+                <div
+                  key={idx}
+                  className={`vmm-ov-why-modal-item vmm-ov-why-modal-item--${item.severity || 'amber'} vmm-ov-why-modal-item--static`}
+                >
+                  <span
+                    className={`vmm-ov-why-icon vmm-ov-why-icon--${item.severity || 'amber'}`}
+                    aria-hidden="true"
+                  >
+                    {item.severity === 'green' ? (
+                      <Check size={12} strokeWidth={2.8} />
+                    ) : (
+                      <AlertTriangle size={12} strokeWidth={2.4} />
+                    )}
+                  </span>
+                  <span className="vmm-ov-why-modal-item-text">{item.text}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
       {whyModalRow && createPortal(
         <div
           className="vmm-ov-why-modal-backdrop"
@@ -1515,14 +1567,9 @@ export default function OverviewSection({ onJumpToSection }) {
 
             <div className="vmm-ov-why-modal-list">
               {whyModalRow.reasons.map((r, idx) => (
-                <button
+                <div
                   key={`${r.sectionKey || 'reason'}-${idx}`}
-                  type="button"
-                  className={`vmm-ov-why-modal-item vmm-ov-why-modal-item--${r.severity}`}
-                  onClick={(e) => {
-                    setWhyModalRow(null);
-                    jump(e, r.sectionKey || 'live_stock', whyModalRow.storeCode);
-                  }}
+                  className={`vmm-ov-why-modal-item vmm-ov-why-modal-item--${r.severity} vmm-ov-why-modal-item--static`}
                 >
                   <span
                     className={`vmm-ov-why-icon vmm-ov-why-icon--${r.severity}`}
@@ -1535,13 +1582,8 @@ export default function OverviewSection({ onJumpToSection }) {
                     )}
                   </span>
                   <span className="vmm-ov-why-modal-item-text">{r.text}</span>
-                  <ChevronRight size={14} className="vmm-ov-why-chevron" aria-hidden="true" />
-                </button>
+                </div>
               ))}
-            </div>
-
-            <div className="vmm-ov-why-modal-foot">
-              Click any reason to jump directly to its dashboard module.
             </div>
           </div>
         </div>,

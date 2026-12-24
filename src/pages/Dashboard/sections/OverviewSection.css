@@ -1240,6 +1240,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 48px;
   gap: 5px;
   padding: 3px 9px;
   border-radius: 8px;
@@ -1276,6 +1277,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 48px;
   gap: 5px;
   padding: 3px 9px;
   border-radius: 8px;
@@ -1420,14 +1422,23 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
-.vmm-ov-hover-tip-pill {
+.vmm-ov-hover-tip .vmm-ov-hover-tip-pill {
+  display: block;
   cursor: default;
   padding: 4px 8px;
   border-radius: 8px;
   font-size: 11px;
   line-height: 1.35;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .vmm-ov-hover-tip-hint {
@@ -1454,17 +1465,16 @@
 .vmm-ov-why-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
-  width: 100%;
-  min-width: max-content;
-  padding: 2px 7px;
-  border-radius: 7px;
+  width: fit-content;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
   border: 1px solid transparent;
-  border-left-width: 3px;
   text-align: left;
   transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
@@ -1562,10 +1572,25 @@
   flex-shrink: 0;
   font-size: 10px;
   font-weight: 700;
-  padding: 0 5px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.08);
   color: #334155;
+}
+
+.vmm-ov-why-pill--red .vmm-ov-why-more {
+  background: rgba(220, 38, 38, 0.14);
+  color: #B91C1C;
+}
+
+.vmm-ov-why-pill--amber .vmm-ov-why-more {
+  background: rgba(217, 119, 6, 0.16);
+  color: #B45309;
+}
+
+.vmm-ov-why-pill--green .vmm-ov-why-more {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
 }
 
 .vmm-ov-why-chevron {
@@ -1721,6 +1746,15 @@
 .vmm-ov-why-modal-item:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.vmm-ov-why-modal-item--static {
+  cursor: default;
+}
+
+.vmm-ov-why-modal-item--static:hover {
+  transform: none;
+  box-shadow: none;
 }
 
 .vmm-ov-why-modal-item-text {
