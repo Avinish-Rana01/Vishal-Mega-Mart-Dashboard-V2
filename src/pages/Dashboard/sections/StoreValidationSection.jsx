@@ -638,10 +638,9 @@ export default function StoreValidationSection() {
                     </span>
                   ) : (
                     <span
-                      className="sv-clickable-badge"
-                      onClick={() => handleCellClick(row, '3')}
-                      title="Click to view Pending HUs in GRC Report (Status: 3)"
-                      style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', minWidth: '54px', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '6px', padding: '2px 6px', fontSize: '11px', cursor: 'pointer' }}
+                      className="vmm-cursor-blocked"
+                      title="No Pending HUs"
+                      style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', minWidth: '54px', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '6px', padding: '2px 6px', fontSize: '11px' }}
                     >
                       ✓ Clear
                     </span>
@@ -659,10 +658,9 @@ export default function StoreValidationSection() {
                     </span>
                   ) : (
                     <span
-                      className="sv-clickable-badge"
-                      onClick={() => handleCellClick(row, '0')}
-                      title="Click to view Wrong HUs in GRC Report (Status: 0)"
-                      style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', minWidth: '54px', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '6px', padding: '2px 6px', fontSize: '11px', cursor: 'pointer' }}
+                      className="vmm-cursor-blocked"
+                      title="No Wrong HUs"
+                      style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', minWidth: '54px', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '6px', padding: '2px 6px', fontSize: '11px' }}
                     >
                       ✓ Clean
                     </span>

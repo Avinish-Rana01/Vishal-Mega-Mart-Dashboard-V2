@@ -372,7 +372,7 @@ export default function ReturnDashboardSection() {
             {chartView === 'grouped' && (
               <div style={{ flex: 1, minHeight: '275px', position: 'relative' }}>
                 <div style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden' }}>
-                  <div style={{ minWidth: '100%', height: '100%' }}>
+                  <div style={{ width: barData.length > 14 ? `${barData.length * 64}px` : '100%', minWidth: '100%', height: '100%' }}>
                     <GroupedBarChart
                       data={barData}
                       bars={[

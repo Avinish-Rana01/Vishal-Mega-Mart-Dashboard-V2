@@ -384,16 +384,17 @@ export default function DcValidationSection() {
                 </span>
               </td>
               <td 
-                className="cc-data-grid-td" 
-                onClick={() => handleHuClick(row, '0')}
-                title="Click to view Unprocessed HU Details"
+                className={unprocessed > 0 ? 'cc-data-grid-td' : 'cc-data-grid-td vmm-cursor-blocked'}
+                onClick={unprocessed > 0 ? () => handleHuClick(row, '0') : undefined}
+                title={unprocessed > 0 ? "Click to view Unprocessed HU Details" : "No Unprocessed HUs"}
+                style={unprocessed > 0 ? { cursor: 'pointer' } : undefined}
               >
                 {unprocessed > 0 ? (
                   <span className="dc-clickable-cell" style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', background: '#eff6ff', color: '#3B82F6', fontWeight: 700, borderRadius: '4px', padding: '1px 6px', fontSize: '11px' }}>
                     {unprocessed.toLocaleString('en-IN')}
                   </span>
                 ) : (
-                  <span style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '4px', padding: '1px 6px', fontSize: '11px' }}>✓ Clear</span>
+                  <span className="vmm-cursor-blocked" style={{ display: 'inline-flex', justifyContent: 'center', alignItems: 'center', background: '#dcfce7', color: '#16a34a', fontWeight: 700, borderRadius: '4px', padding: '1px 6px', fontSize: '11px' }}>✓ Clear</span>
                 )}
               </td>
               <td 

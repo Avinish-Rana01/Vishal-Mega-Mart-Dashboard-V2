@@ -34,11 +34,11 @@ export default function DcEncodingSection() {
   const [chartRef, chartVisible] = useIsInViewport({ threshold: 0.1 });
 
   const { totalEncoded, peakHour, peakCount, avgPerHour, rankList, chartData, donutData } = useMemo(() => {
-    if (!apiData || apiData.length === 0) return { totalEncoded: 0, peakHour: 'None', peakCount: 0, avgPerHour: 0, rankList: [], chartData: [], donutData: [] };
+    if (!apiData || apiData.length === 0) return { totalEncoded: 0, peakHour: 'N/A', peakCount: 0, avgPerHour: 0, rankList: [], chartData: [], donutData: [] };
 
     let total = 0;
     let max = 0;
-    let peak = 'None';
+    let peak = 'N/A';
     let activeHoursCount = 0;
     const formattedTable = [];
     const formattedChart = [];

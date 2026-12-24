@@ -492,20 +492,16 @@
 }
 
 .vmm-dash-tab-panel[aria-hidden="true"] {
-  height: 0;
-  overflow: clip;
-  content-visibility: hidden;
-}
-
-@supports not (content-visibility: hidden) {
-  .vmm-dash-tab-panel[aria-hidden="true"] {
-    display: none;
-  }
+  display: none;
 }
 
 .vmm-dash-empty-tab {
   min-height: 360px;
   display: flex;
+}
+
+.vmm-cursor-blocked {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23EF5350' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9' fill='white' fill-opacity='0.92'/%3E%3Cline x1='5.6' y1='5.6' x2='18.4' y2='18.4'/%3E%3C/svg%3E") 10 10, not-allowed;
 }
 
 @media (max-width: 767px) {

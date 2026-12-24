@@ -700,6 +700,24 @@ export default function DashboardPage() {
     return () => cancelAnimationFrame(frame);
   }, [activeTab, isActiveContentReady]);
 
+  // Force scroll container to recalculate overflow/scrollbar when switching from short to tall tabs
+  useLayoutEffect(() => {
+    if (!isActiveContentReady) return;
+    const scroller = scrollAreaRef.current;
+    if (!scroller) return;
+    if (!pendingSectionJumpRef.current || pendingSectionJumpRef.current.tabId !== activeTab) {
+      scroller.scrollTop = 0;
+    }
+    const frame = requestAnimationFrame(() => {
+      const el = scrollAreaRef.current;
+      if (!el) return;
+      el.style.overflowY = 'hidden';
+      void el.offsetHeight;
+      el.style.overflowY = '';
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activeTab, isActiveContentReady]);
+
   // Update the indicator directly so measuring a tab doesn't trigger another dashboard render.
   const updateIndicator = useCallback((animate = true) => {
     const btn = tabRefs.current[activeTabRef.current];
