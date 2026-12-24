@@ -81,6 +81,20 @@
   padding: 2px 10px 12px 10px;
 }
 
+.vmm-dash-scroll-area:focus,
+.vmm-dash-scroll-area:focus-visible,
+.vmm-dash-panels:focus,
+.vmm-dash-panels:focus-visible,
+.vmm-dash-tab-btn:focus,
+.vmm-dash-tab-btn:focus-visible,
+.recharts-wrapper:focus,
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus,
+.recharts-surface:focus-visible,
+.recharts-wrapper svg:focus {
+  outline: none;
+}
+
 .vmm-dash-tabs-list {
   position: relative;
   flex: 1;

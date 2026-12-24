@@ -34,13 +34,38 @@ const VIEW_OPTIONS = [
   { value: 'encoding', label: 'Highest Encoding Rates' },
 ];
 
-const SORT_OPTIONS = [
-  { value: 'VOID_DESC', label: 'Highest Voids' },
+const GROUPED_SORT_OPTIONS = [
+  { value: 'VOID_DESC', label: 'Highest Void' },
   { value: 'ENCODE_DESC', label: 'Highest Encoded' },
-  { value: 'PENDING_DESC', label: 'Highest Pending' },
-  { value: 'RATE_DESC', label: 'Highest Rate' },
-  { value: 'STORE_ASC', label: 'Store (A-Z)' },
 ];
+
+const PENDING_SORT_OPTIONS = [
+  { value: 'PENDING_DESC', label: 'Highest Pending' },
+  { value: 'PENDING_ASC', label: 'Lowest Pending' },
+];
+
+const ENCODING_SORT_OPTIONS = [
+  { value: 'RATE_DESC', label: 'Highest Rate' },
+  { value: 'RATE_ASC', label: 'Lowest Rate' },
+];
+
+const PendingVoidTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div style={{ background: 'white', padding: '12px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', border: '1px solid #e2e8f0', minWidth: '160px' }}>
+        <div style={{ fontWeight: 600, color: '#0f172a', marginBottom: '8px', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <span>{data.fullName || data.name}</span>
+          {data.name && data.name !== data.fullName && (
+            <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', marginLeft: '12px' }}>{data.name}</span>
+          )}
+        </div>
+        <div style={{ fontSize: '13px', color: '#EF5350' }}>Pending Voids : <span style={{ fontWeight: 600 }}>{data.pending}</span></div>
+      </div>
+    );
+  }
+  return null;
+};
 
 const VoidVsEncodedTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
@@ -86,43 +111,6 @@ const CustomYAxisTick = ({ x, y, payload, onClick }) => {
   );
 };
 
-const MemoizedPendingChart = React.memo(({ data, onBarClick, onAxisClick }) => {
-  const [ref, hasBeenVisible] = useIsInViewport();
-  const height = Math.max(data.length * 35, 300);
-  return (
-    <div ref={ref} style={{ flex: 1, minHeight: '275px', position: 'relative' }}>
-      {hasBeenVisible && (
-        <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', paddingRight: '10px' }}>
-          <ResponsiveContainer width="100%" height={height}>
-          <BarChart layout="vertical" data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-            <XAxis type="number" tick={{ fontSize: 11, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-            <YAxis type="category" dataKey="name" width={60} axisLine={false} tickLine={false} tick={<CustomYAxisTick onClick={onAxisClick} />} />
-            <RechartsTooltip cursor={{ fill: '#f1f5f9' }} content={({ active, payload }) => {
-              if (active && payload && payload.length) {
-                const data = payload[0].payload;
-                return (
-                  <div style={{ background: 'white', padding: '12px', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', border: '1px solid #e2e8f0' }}>
-                    <div style={{ fontWeight: 600, color: '#0f172a', marginBottom: '8px', borderBottom: '1px solid #f1f5f9', paddingBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <span>{data.fullName || data.name}</span>
-                      {data.name && data.name !== data.fullName && (
-                        <span style={{ fontSize: '12px', color: '#64748b', fontWeight: 600, background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', marginLeft: '12px' }}>{data.name}</span>
-                      )}
-                    </div>
-                    <div style={{ fontSize: '13px', color: '#EF5350' }}>Pending Voids: <span style={{ fontWeight: 600 }}>{data.pending}</span></div>
-                  </div>
-                );
-              }
-              return null;
-            }} />
-              <Bar dataKey="pending" fill="#EF5350" radius={[0, 4, 4, 0]} barSize={20} isAnimationActive={true} animationDuration={800} onClick={onBarClick ? (data) => onBarClick(data.payload) : undefined} cursor={onBarClick ? 'pointer' : 'default'} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-    </div>
-  );
-});
-
 const MemoizedEncodingChart = React.memo(({ data, onBarClick, onAxisClick }) => {
   const [ref, hasBeenVisible] = useIsInViewport();
   const height = Math.max(data.length * 35, 300);
@@ -131,7 +119,7 @@ const MemoizedEncodingChart = React.memo(({ data, onBarClick, onAxisClick }) => 
       {hasBeenVisible && (
         <div style={{ position: 'absolute', inset: 0, overflowY: 'auto', paddingRight: '10px' }}>
           <ResponsiveContainer width="100%" height={height}>
-          <BarChart layout="vertical" data={data} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+          <BarChart layout="vertical" data={data} margin={{ top: 10, right: 48, left: 0, bottom: 0 }}>
             <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: '#94a3b8' }} tickFormatter={(val) => `${val}%`} axisLine={false} tickLine={false} />
             <YAxis type="category" dataKey="name" width={60} axisLine={false} tickLine={false} tick={<CustomYAxisTick onClick={onAxisClick} />} />
             <RechartsTooltip cursor={{ fill: '#f1f5f9' }} content={({ active, payload }) => {
@@ -151,7 +139,7 @@ const MemoizedEncodingChart = React.memo(({ data, onBarClick, onAxisClick }) => 
               }
               return null;
             }} />
-            <Bar dataKey="rate" fill="#10B981" radius={[0, 4, 4, 0]} barSize={20} isAnimationActive={true} animationDuration={800} onClick={onBarClick ? (data) => onBarClick(data.payload) : undefined} cursor={onBarClick ? 'pointer' : 'default'}>
+            <Bar dataKey="rate" fill="#10B981" radius={[0, 4, 4, 0]} barSize={20} minPointSize={6} isAnimationActive={true} animationDuration={800} onClick={onBarClick ? (data) => onBarClick(data.payload) : undefined} cursor={onBarClick ? 'pointer' : 'default'}>
               <LabelList dataKey="rate" position="right" formatter={(val) => `${val.toFixed(1)}%`} style={{ fontSize: '11px', fontWeight: 600, fill: '#10B981' }} />
             </Bar>
           </BarChart>
@@ -175,18 +163,22 @@ export default function VoidDashboardSection() {
     if (chartView === 'encoding') setSortBy('RATE_DESC');
   }, [chartView]);
 
+  const activeSortOptions = chartView === 'pending'
+    ? PENDING_SORT_OPTIONS
+    : (chartView === 'encoding' ? ENCODING_SORT_OPTIONS : GROUPED_SORT_OPTIONS);
+
   // Derived Metrics for Charts & Lists
   const { barData, rankList, encodePercent, totalVoidRaw, encodeRaw, pendingChartData, encodingChartData } = useMemo(() => {
     if (!data || !totals) return { barData: [], rankList: [], encodePercent: 0, totalVoidRaw: 0, encodeRaw: 0, pendingChartData: [], encodingChartData: [] };
 
     const sortFn = (a, b) => {
-      if (sortBy === 'STORE_ASC') return (a.STORE || '').localeCompare(b.STORE || '');
       if (sortBy === 'ENCODE_DESC') return Number(b.ENCODE_QTY || 0) - Number(a.ENCODE_QTY || 0);
       if (sortBy === 'PENDING_DESC') return Number(b.DIFFERENCE_QTY || 0) - Number(a.DIFFERENCE_QTY || 0);
-      if (sortBy === 'RATE_DESC') {
-         const rateA = Number(a.VOID_QTY || 0) > 0 ? (Number(a.ENCODE_QTY || 0)/Number(a.VOID_QTY || 0)) : 0;
-         const rateB = Number(b.VOID_QTY || 0) > 0 ? (Number(b.ENCODE_QTY || 0)/Number(b.VOID_QTY || 0)) : 0;
-         return rateB - rateA;
+      if (sortBy === 'PENDING_ASC') return Number(a.DIFFERENCE_QTY || 0) - Number(b.DIFFERENCE_QTY || 0);
+      if (sortBy === 'RATE_DESC' || sortBy === 'RATE_ASC') {
+        const rateA = Number(a.VOID_QTY || 0) > 0 ? (Number(a.ENCODE_QTY || 0) / Number(a.VOID_QTY || 0)) : 0;
+        const rateB = Number(b.VOID_QTY || 0) > 0 ? (Number(b.ENCODE_QTY || 0) / Number(b.VOID_QTY || 0)) : 0;
+        return sortBy === 'RATE_ASC' ? rateA - rateB : rateB - rateA;
       }
       return Number(b.VOID_QTY || 0) - Number(a.VOID_QTY || 0); // default VOID_DESC
     };
@@ -212,9 +204,8 @@ export default function VoidDashboardSection() {
       .sort((a, b) => Number(b.DIFFERENCE_QTY || 0) - Number(a.DIFFERENCE_QTY || 0))
       .slice(0, 3);
 
-    // 4. Pending Voids Chart Data (Horizontal)
+    // 4. Pending Voids Chart Data (Include 0s so small bar + 0 always render)
     const pendingChartData = [...data]
-      .filter(row => Number(row.DIFFERENCE_QTY || 0) > 0)
       .sort(sortFn)
       .map(row => ({ name: row.STORE, fullName: row.STORE_NAME, pending: Number(row.DIFFERENCE_QTY || 0) }));
 
@@ -304,7 +295,7 @@ export default function VoidDashboardSection() {
             rightContent={
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <CustomDropdown
-                  options={SORT_OPTIONS}
+                  options={activeSortOptions}
                   value={sortBy}
                   onChange={setSortBy}
                   prefix="Sort:"
@@ -366,6 +357,8 @@ export default function VoidDashboardSection() {
                       ]}
                       height="100%"
                       hideLegend={true}
+                      showValues={true}
+                      showZeroValues={true}
                       emptyText=""
                       customTooltip={<VoidVsEncodedTooltip />}
                       onBarClick={handleBarClick}
@@ -376,7 +369,30 @@ export default function VoidDashboardSection() {
                 </div>
               </div>
             )}
-            {chartView === 'pending' && <MemoizedPendingChart data={pendingChartData} onBarClick={handleBarClick} onAxisClick={handleStoreClick} />}
+            {chartView === 'pending' && (
+              <div style={{ flex: 1, minHeight: '275px', position: 'relative' }}>
+                <div style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden' }}>
+                  <div style={{ width: pendingChartData.length > 14 ? `${pendingChartData.length * 64}px` : '100%', minWidth: '100%', height: '100%' }}>
+                    <GroupedBarChart
+                      data={pendingChartData}
+                      bars={[
+                        { dataKey: 'pending', color: '#EF5350', label: 'Pending Voids' }
+                      ]}
+                      height="100%"
+                      hideLegend={true}
+                      showValues={true}
+                      showZeroValues={true}
+                      maxBarWidth={34}
+                      emptyText="No pending voids."
+                      customTooltip={<PendingVoidTooltip />}
+                      onBarClick={handleBarClick}
+                      onAxisClick={handleStoreClick}
+                      xAxisFontSize={13}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
             {chartView === 'encoding' && <MemoizedEncodingChart data={encodingChartData} onBarClick={handleBarClick} onAxisClick={handleStoreClick} />}
           </div>
         </div>

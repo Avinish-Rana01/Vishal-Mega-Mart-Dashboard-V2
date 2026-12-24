@@ -17,6 +17,6 @@
 
 /* Some section icon helpers use hardcoded 24x24 SVGs without viewBox or prop forwarding. */
 .vmm-kpi2-host .lp-stat-card > div:last-child svg:not([viewBox]) {
-  transform: scale(1.55);
+  transform: scale(1.85);
   transform-origin: bottom right;
 }

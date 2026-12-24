@@ -33,6 +33,7 @@ export default function GroupedBarChart({
   barGap = 2,
   hideLegend = false,
   showValues = false,
+  showZeroValues = false,
   margin,
   xAxisTickFormatter,
   onAxisClick,
@@ -128,7 +129,7 @@ export default function GroupedBarChart({
                           {textVal}
                         </text>
                         <g
-                          transform={`translate(${effectiveAngle !== 0 ? 2 : 14}, ${effectiveAngle !== 0 ? 2 : 6}) scale(0.42)`}
+                          transform={`translate(${effectiveAngle !== 0 ? 2 : (String(textVal || '').length <= 5 ? 14 : Math.round(String(textVal || '').length * 3.1 + 1))}, ${effectiveAngle !== 0 ? 2 : 6}) scale(0.42)`}
                           stroke="#2563eb"
                           strokeWidth="2.4"
                           strokeLinecap="round"
@@ -188,7 +189,7 @@ export default function GroupedBarChart({
                     dataKey={bar.dataKey} 
                     position="top" 
                     style={{ fontSize: '11px', fontWeight: 600, fill: bar.color }}
-                    formatter={(val) => val > 0 ? val.toLocaleString('en-IN') : ''}
+                    formatter={(val) => (val > 0 || showZeroValues) ? Number(val ?? 0).toLocaleString('en-IN') : ''}
                   />
                 )}
               </Bar>

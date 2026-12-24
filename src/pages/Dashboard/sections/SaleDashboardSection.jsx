@@ -223,11 +223,7 @@ export default function SaleDashboardSection() {
 
       {/* 1. KPI Row */}
       <div className="cc-kpi-row">
-        <div 
-          onClick={() => handleKpiClick('TOTAL_DPOS_SALE')} 
-          style={{ flex: 1, cursor: 'pointer', display: 'flex' }}
-          title="Click to view Total POS Sale Report"
-        >
+        <div style={{ flex: 1, display: 'flex' }}>
           <KpiCard2
             title="Total DPOS Sale"
             value={<LiveTickerValue value={totals?.TOTAL_DPOS_SALE || 0} />}
@@ -235,11 +231,7 @@ export default function SaleDashboardSection() {
             icon={<Icons.Cart />}
           />
         </div>
-        <div 
-          onClick={() => handleKpiClick('TOTAL_RFID_CHECKOUT')} 
-          style={{ flex: 1, cursor: 'pointer', display: 'flex' }}
-          title="Click to view RFID Checkout Report"
-        >
+        <div style={{ flex: 1, display: 'flex' }}>
           <KpiCard2
             title="Total RFID Checkout"
             value={<LiveTickerValue value={totals?.TOTAL_RFID_CHECKOUT || 0} />}
@@ -255,11 +247,7 @@ export default function SaleDashboardSection() {
             icon={<Icons.Star />}
           />
         </div>
-        <div 
-          onClick={() => handleKpiClick('TOTAL_MANUAL_SALE')} 
-          style={{ flex: 1, cursor: 'pointer', display: 'flex' }}
-          title="Click to view Manual Sales Report"
-        >
+        <div style={{ flex: 1, display: 'flex' }}>
           <KpiCard2
             title="Manual Sales"
             value={<LiveTickerValue value={totals?.TOTAL_MANUAL_SALE || 0} />}

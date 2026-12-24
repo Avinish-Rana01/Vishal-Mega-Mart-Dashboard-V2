@@ -650,13 +650,15 @@ export default function DashboardPage() {
     }
   }, [handleStepTab, visibleTabs, handleTabSelect, contextMenu]);
 
-  // After a reload the page owns focus. Let the first arrow enter the tab
-  // strip without stealing focus on mount or handling keys from other controls.
+  // Keep Left/Right arrow tab switching working even after clicking inside a section,
+  // while still respecting text inputs, selections, modals, and the tablist's own handler.
   useEffect(() => {
     const onPageArrow = (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      if (e.target !== document.body && e.target !== document.documentElement) return;
-      if (e.target.isContentEditable || window.getSelection()?.isCollapsed === false) return;
+      const target = e.target;
+      if (!target || !(target instanceof Element)) return;
+      if (target.closest('input, textarea, select, [contenteditable="true"], [role="tablist"]')) return;
+      if (target.isContentEditable || window.getSelection()?.isCollapsed === false) return;
       if (document.querySelector('dialog[open], [aria-modal="true"], .vmm-pw-backdrop')) return;
       handleTabKeyDown(e);
     };

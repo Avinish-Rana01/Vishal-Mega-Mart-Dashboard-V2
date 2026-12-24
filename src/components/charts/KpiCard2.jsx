@@ -78,7 +78,7 @@ export default function KpiCard2({
   badgeVariant = 'default',
   icon,
   variant,
-  iconSize = 36,
+  iconSize = 44,
   loading = false,
   shimmer = false,
   className = '',
