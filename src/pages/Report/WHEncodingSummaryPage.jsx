@@ -211,10 +211,11 @@ export default function WHEncodingSummaryPage() {
   }, [apiUserOptions, reportData]);
 
   const selectedUserLabel = useMemo(() => {
-    if (!selectedUser) return '';
-    const match = displayUserOptions.find(opt => String(opt.value) === String(selectedUser));
-    return match ? match.text : selectedUser;
-  }, [selectedUser, displayUserOptions]);
+    const activeUser = appliedFilters.selectedUser;
+    if (!activeUser) return '';
+    const match = displayUserOptions.find(opt => String(opt.value) === String(activeUser));
+    return match ? match.text : activeUser;
+  }, [appliedFilters.selectedUser, displayUserOptions]);
 
   // ---- Handlers ----
   const handleFromDateChange = (val) => {
@@ -389,7 +390,9 @@ export default function WHEncodingSummaryPage() {
 
         {/* Stats Sub-header */}
         <ReportStatsHeader
-          storeName={appliedFilters.selectedUser ? `USER: ${selectedUserLabel}` : 'ALL USERS'}
+          leftLabel="SELECTED USER"
+          leftValue={appliedFilters.selectedUser ? selectedUserLabel : 'ALL USERS'}
+          leftIcon={<Icons.User size={16} />}
           fromDate={appliedFilters.fromDate}
           toDate={appliedFilters.toDate}
         />

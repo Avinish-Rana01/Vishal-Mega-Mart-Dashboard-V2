@@ -11,13 +11,11 @@ export default function MobileScorecard({
   const fields = [
     { key: 'store', label: 'Store' },
     { key: 'status', label: 'Status' },
-    !warehouseOnly && { key: 'score', label: 'Score' },
     permissions.live_stock && { key: 'coverage', label: 'Coverage' },
     permissions.sale && { key: 'checkout', label: 'Checkout' },
     permissions.store_validation && { key: 'validation', label: 'Validation pending' },
     (permissions.void || permissions.return) && { key: 'voidReturn', label: 'Void / return' },
-    warehouseOnly && permissions.dc_validation && { key: 'dcProcessed', label: 'Processed HUs' },
-    permissions.dc_validation && { key: 'dcUnprocessed', label: 'Unprocessed HUs' },
+    permissions.dc_validation && { key: 'dcProcessed', label: 'Processed HUs' },
     warehouseOnly && permissions.dc_validation && { key: 'dcArticles', label: 'Processed articles' },
     permissions.cycle_count && { key: 'cycleCount', label: 'Cycle count' },
   ].filter(Boolean);
@@ -32,17 +30,15 @@ export default function MobileScorecard({
         const valTier = !row.hasStoreValidation ? 'neutral' : row.huWrong > 0 ? 'red' : row.validationPending > 0 ? 'amber' : 'green';
         const voidTier = !row.hasVoid ? 'neutral' : row.voidPending > 0 ? 'amber' : 'green';
         const retTier = !row.hasReturn ? 'neutral' : row.returnPending > 0 ? 'amber' : 'green';
-        const dcUnpTier = !row.hasDcValidation ? 'neutral' : row.dcUnprocessed > 0 ? 'amber' : 'green';
+        const dcProcTier = !row.hasDcValidation ? 'neutral' : row.dcProcessed > 0 ? 'green' : row.dcUnprocessed > 0 ? 'amber' : 'neutral';
 
         const metrics = [
-          !warehouseOnly && ['Score', row.score == null ? null : `${row.score}/100`, null, row.score == null ? 'neutral' : 'blue'],
           permissions.live_stock && ['Coverage', percent(row.coveragePct), 'live_stock', covTier],
           permissions.sale && ['Checkout', percent(row.checkoutPct), 'sale', chkTier],
           permissions.store_validation && ['Val. Pending', row.hasStoreValidation ? formatIn(row.validationPending) : null, 'store_validation', valTier],
           permissions.void && ['Void Pending', row.hasVoid ? formatIn(row.voidPending) : null, 'void', voidTier],
           permissions.return && ['Return Pending', row.hasReturn ? formatIn(row.returnPending) : null, 'return', retTier],
-          warehouseOnly && permissions.dc_validation && ['Processed HUs', row.hasDcValidation ? formatIn(row.dcProcessed) : null, 'dc_validation', 'blue'],
-          permissions.dc_validation && ['DC Unproc.', row.hasDcValidation ? formatIn(row.dcUnprocessed) : null, 'dc_validation', dcUnpTier],
+          permissions.dc_validation && ['DC Processed', row.hasDcValidation ? formatIn(row.dcProcessed) : null, 'dc_validation', dcProcTier],
           warehouseOnly && permissions.dc_validation && ['Articles', row.hasDcValidation ? formatIn(row.dcProcessedArticleQty) : null, null, 'neutral'],
           permissions.cycle_count && ['Cycle Count', row.hasCycleCount ? row.lastCycleCount : null, 'cycle_count', 'neutral'],
         ].filter(Boolean);

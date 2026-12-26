@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Calendar,
   X,
+  ExternalLink,
 } from 'lucide-react';
 /* import {
   ResponsiveContainer,
@@ -299,7 +300,14 @@ export default function OverviewSection({ onJumpToSection }) {
     });
   };
 
-  const jump = (e) => {
+  const jump = (e, sectionKey) => {
+    if (e) e.stopPropagation();
+    if (sectionKey && onJumpToSection) {
+      onJumpToSection(sectionKey);
+    }
+  };
+
+  const noopJump = (e) => {
     if (e) e.stopPropagation();
   };
 
@@ -384,9 +392,6 @@ export default function OverviewSection({ onJumpToSection }) {
                 )}
                 <span>{singleStoreRow.statusLabel}</span>
               </span>
-              {singleStoreRow.score !== null && (
-                <span className="vmm-ov-single-score-tag">{singleStoreRow.score}/100</span>
-              )}
             </span>
           ) : (
             <span className="vmm-ov-rag-inline">
@@ -408,7 +413,7 @@ export default function OverviewSection({ onJumpToSection }) {
           ),
           icon: Store,
           tooltip: isSingleStoreView && singleStoreRow
-            ? `${singleStoreRow.storeCode} · ${singleStoreRow.statusLabel}${singleStoreRow.score !== null ? ` (Score ${singleStoreRow.score}/100)` : ''}`
+            ? `${singleStoreRow.storeCode} · ${singleStoreRow.statusLabel}`
             : `${kpis.stores.red} Critical (<50%), ${kpis.stores.amber} Warning (50-90%), ${kpis.stores.green} Healthy (>90%) of ${kpis.stores.total} RFID stores`,
         },
         permissions.live_stock && {
@@ -574,11 +579,21 @@ export default function OverviewSection({ onJumpToSection }) {
             tabIndex={0}
             className="vmm-ov-kpi-slot"
             onClick={(e) => jump(e, card.sectionKey)}
-            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && jump(e, card.sectionKey)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                jump(e, card.sectionKey);
+              }
+            }}
             title={card.tooltip}
           >
             <StatCard
-              title={card.title}
+              title={
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span>{card.title}</span>
+                  <ExternalLink size={11} style={{ opacity: 0.78, flexShrink: 0 }} aria-hidden="true" />
+                </span>
+              }
               value={card.value}
               icon={card.icon}
               iconSize={card.iconSize ?? 36}
@@ -597,89 +612,6 @@ export default function OverviewSection({ onJumpToSection }) {
               {isWarehouseOnly ? 'DC OUTWARD DISPATCH SCORECARD' : 'STORE SCORECARD'} ({sortedRows.length}{' '}
               {sortedRows.length === 1 ? 'STORE' : 'STORES'})
             </h2>
-
-            {!isWarehouseOnly && (
-              <div className="vmm-ov-score-info-wrap" ref={scoreInfoRef}>
-                <button
-                  type="button"
-                  className={`vmm-ov-score-info-btn${showScoreInfo ? ' is-open' : ''}`}
-                  onClick={() => setShowScoreInfo((prev) => !prev)}
-                  aria-expanded={showScoreInfo}
-                  aria-label="How store score is calculated"
-                >
-                  <Info size={14} strokeWidth={2.3} aria-hidden="true" />
-                </button>
-
-                {showScoreInfo && (
-                  <div className="vmm-ov-score-popover" role="dialog" aria-label="Store score calculation formula">
-                    <div className="vmm-ov-sp-head">
-                      <span className="vmm-ov-sp-title">Store Score Formula (0–100)</span>
-                      <button
-                        type="button"
-                        className="vmm-ov-sp-close"
-                        onClick={() => setShowScoreInfo(false)}
-                        aria-label="Close formula info"
-                      >
-                        <X size={13} strokeWidth={2.4} />
-                      </button>
-                    </div>
-
-                    <div className="vmm-ov-sp-eq">
-                      Score = (Earned Points ÷ Active Weight) × 100
-                    </div>
-
-                    <div className="vmm-ov-sp-rows">
-                      {permissions.live_stock && (
-                        <div className="vmm-ov-sp-row">
-                          <div className="vmm-ov-sp-row-top">
-                            <strong>1. Live Stock Coverage</strong>
-                            <span className="vmm-ov-sp-pts">45 pts</span>
-                          </div>
-                          <div className="vmm-ov-sp-desc">(RFID Stock ÷ SAP Stock) × 45</div>
-                        </div>
-                      )}
-
-                      {permissions.sale && (
-                        <div className="vmm-ov-sp-row">
-                          <div className="vmm-ov-sp-row-top">
-                            <strong>2. Sales &amp; RFID Checkout</strong>
-                            <span className="vmm-ov-sp-pts">25 pts</span>
-                          </div>
-                          <div className="vmm-ov-sp-desc">(Total RFID Checkout ÷ Total POS Sale) × 25</div>
-                        </div>
-                      )}
-
-                      {(permissions.store_validation || permissions.void || permissions.return || permissions.dc_validation) && (
-                        <div className="vmm-ov-sp-row">
-                          <div className="vmm-ov-sp-row-top">
-                            <strong>3. Backlog Health</strong>
-                            <span className="vmm-ov-sp-pts">30 pts</span>
-                          </div>
-                          <div className="vmm-ov-sp-desc">
-                            30 minus capped deductions:
-                            <ul className="vmm-ov-sp-list">
-                              {permissions.store_validation && (
-                                <li>Store Val.: 0.4 pt/pending HU (max 10) + 2 pts/wrong HU (max 5)</li>
-                              )}
-                              {(permissions.void || permissions.return) && (
-                                <li>Void &amp; Return: 0.25 pt/pending item (max 10)</li>
-                              )}
-                              {permissions.dc_validation && (
-                                <li>DC Val.: 2 pts/unprocessed HU (max 5)</li>
-                              )}
-                            </ul>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="vmm-ov-sp-note">
-                      Normalized by active weight — if POS Sale is 0 (—), score scales out of 75 to 100.
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
 
             {!isWarehouseOnly && (
               <div className="vmm-ov-status-pills" role="group" aria-label="Filter stores by status">
@@ -740,7 +672,7 @@ export default function OverviewSection({ onJumpToSection }) {
             warehouseOnly={isWarehouseOnly}
             sortConfig={sortConfig}
             onSort={handleSort}
-            onJump={jump}
+            onJump={noopJump}
             onReasons={setWhyModalRow}
             highlightedStore={highlightedStore}
           />
@@ -753,13 +685,11 @@ export default function OverviewSection({ onJumpToSection }) {
               <tr>
                 {renderSortableTh('store', 'STORE')}
                 {renderSortableTh('status', 'STATUS')}
-                {!isWarehouseOnly && renderSortableTh('score', 'SCORE', 'vmm-ov-th-score')}
                 {permissions.live_stock && renderSortableTh('coverage', 'COVERAGE')}
                 {permissions.sale && renderSortableTh('checkout', 'CHECKOUT')}
                 {permissions.store_validation && renderSortableTh('validation', 'VAL. PENDING')}
                 {(permissions.void || permissions.return) && renderSortableTh('voidReturn', 'VOID / RET.')}
-                {isWarehouseOnly && permissions.dc_validation && renderSortableTh('dcProcessed', 'DC PROCESSED HUs')}
-                {permissions.dc_validation && renderSortableTh('dcUnprocessed', 'DC UNPROC.')}
+                {permissions.dc_validation && renderSortableTh('dcProcessed', isWarehouseOnly ? 'DC PROCESSED HUs' : 'DC PROCESSED')}
                 {isWarehouseOnly && permissions.dc_validation && renderSortableTh('dcArticles', 'PROCESSED ARTICLES')}
                 {permissions.cycle_count && renderSortableTh('cycleCount', 'CYCLE COUNT')}
                 <th className="vmm-ov-th-why">WHY</th>
@@ -838,12 +768,22 @@ export default function OverviewSection({ onJumpToSection }) {
                       }];
 
                   const dcReasons = reasonsBySection('dc_validation');
-                  const dcTipItems = dcReasons.length > 0
-                    ? dcReasons
-                    : [{
-                        text: `0 HUs unprocessed at DC (${formatIn(row.dcProcessed)} HUs processed)`,
-                        severity: 'green',
-                      }];
+                  const dcTipItems = row.dcProcessed > 0
+                    ? [
+                        {
+                          text: `${formatIn(row.dcProcessed)} HUs processed (${formatIn(row.dcProcessedArticleQty)} articles)`,
+                          severity: 'green',
+                        },
+                        ...(row.dcUnprocessed > 0
+                          ? [{ text: `${formatIn(row.dcUnprocessed)} HUs unprocessed at DC`, severity: 'amber' }]
+                          : []),
+                      ]
+                    : dcReasons.length > 0
+                      ? dcReasons
+                      : [{
+                          text: `0 HUs processed at DC (${formatIn(row.dcUnprocessed)} unprocessed)`,
+                          severity: 'green',
+                        }];
 
                   const cycleTipItems = [{
                     text: `Last cycle count completed: ${row.lastCycleCount}`,
@@ -892,40 +832,6 @@ export default function OverviewSection({ onJumpToSection }) {
                           <span>{row.statusLabel}</span>
                         </span>
                       </td>
-
-                      {!isWarehouseOnly && (
-                        <td className="vmm-ov-score-cell">
-                          {row.score !== null ? (
-                            <button
-                              type="button"
-                              className="vmm-ov-cell-link vmm-ov-score-hover"
-                              style={{ cursor: 'pointer' }}
-                              onClick={(e) => {
-                                hideCellReason();
-                                openCellModal(e, {
-                                  storeCode: row.storeCode,
-                                  storeName: row.storeName,
-                                  title: `${row.storeCode} · Score ${row.score}/100`,
-                                  badge: issueCount > 0 ? `${issueCount} ${issueCount === 1 ? 'cause' : 'causes'}` : 'Healthy',
-                                  statusTier: row.statusTier,
-                                  items: row.reasons,
-                                });
-                              }}
-                              onMouseEnter={(e) =>
-                                showCellReason(e, `${row.storeCode} · Score ${row.score}/100`, row.reasons, {
-                                  badge: issueCount > 0 ? `${issueCount} ${issueCount === 1 ? 'cause' : 'causes'}` : 'Healthy',
-                                })
-                              }
-                              onMouseLeave={hideCellReason}
-                            >
-                              <span>{row.score}</span>
-                              <span className="vmm-ov-score-denom">/100</span>
-                            </button>
-                          ) : (
-                            <span className="vmm-ov-muted">—</span>
-                          )}
-                        </td>
-                      )}
 
                       {permissions.live_stock && (
                         <td>
@@ -1105,35 +1011,29 @@ export default function OverviewSection({ onJumpToSection }) {
                         </td>
                       )}
 
-                      {isWarehouseOnly && permissions.dc_validation && (
-                        <td>
-                          {row.hasDcValidation ? (
-                            <button
-                              type="button"
-                              className="vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--green"
-                              onClick={(e) =>
-                                openCellModal(e, {
-                                  storeCode: row.storeCode,
-                                  storeName: row.storeName,
-                                  title: `${row.storeCode} · DC Processed HUs`,
-                                  statusTier: 'green',
-                                  items: [{ text: `${formatIn(row.dcProcessed)} HUs processed (${formatIn(row.dcProcessedArticleQty)} articles)`, severity: 'green' }],
-                                })
-                              }
-                            >
-                              <span>{formatIn(row.dcProcessed)}</span>
-                              
-                            </button>
-                          ) : (
-                            <span className="vmm-ov-muted">—</span>
-                          )}
-                        </td>
-                      )}
-
                       {permissions.dc_validation && (
                         <td>
                           {row.hasDcValidation ? (
-                            row.dcUnprocessed > 0 || dcReasons.length > 0 ? (
+                            row.dcProcessed > 0 ? (
+                              <button
+                                type="button"
+                                className="vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--green"
+                                onClick={(e) => {
+                                  hideCellReason();
+                                  openCellModal(e, {
+                                    storeCode: row.storeCode,
+                                    storeName: row.storeName,
+                                    title: `${row.storeCode} · DC Processed HUs`,
+                                    statusTier: 'green',
+                                    items: dcTipItems,
+                                  });
+                                }}
+                                onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · DC Processed HUs`, dcTipItems)}
+                                onMouseLeave={hideCellReason}
+                              >
+                                <span>{formatIn(row.dcProcessed)}</span>
+                              </button>
+                            ) : row.dcUnprocessed > 0 || dcReasons.length > 0 ? (
                               <button
                                 type="button"
                                 className={`vmm-ov-cell-link vmm-ov-num-bold vmm-ov-has-reason vmm-ov-has-reason--${row.dcUnprocessed >= 5 ? 'red' : 'amber'}`}
@@ -1142,19 +1042,19 @@ export default function OverviewSection({ onJumpToSection }) {
                                   openCellModal(e, {
                                     storeCode: row.storeCode,
                                     storeName: row.storeName,
-                                    title: `${row.storeCode} · DC Unprocessed HUs`,
+                                    title: `${row.storeCode} · DC Processed HUs`,
                                     statusTier: row.dcUnprocessed >= 5 ? 'red' : 'amber',
                                     items: dcTipItems,
                                   });
                                 }}
-                                onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · DC Unprocessed HUs`, dcTipItems)}
+                                onMouseEnter={(e) => showCellReason(e, `${row.storeCode} · DC Processed HUs`, dcTipItems)}
                                 onMouseLeave={hideCellReason}
                               >
-                                <span>{formatIn(row.dcUnprocessed)}</span>
+                                <span>{formatIn(row.dcProcessed)}</span>
                               </button>
                             ) : (
                               <span className="vmm-ov-num-zero vmm-cursor-blocked">
-                                <span>{formatIn(row.dcUnprocessed)}</span>
+                                <span>{formatIn(row.dcProcessed)}</span>
                                 <Check size={11} strokeWidth={2.75} className="vmm-ov-zero-icon" aria-hidden="true" />
                               </span>
                             )
@@ -1551,9 +1451,6 @@ export default function OverviewSection({ onJumpToSection }) {
                 >
                   {whyModalRow.statusLabel}
                 </span>
-                {whyModalRow.score !== null && (
-                  <span className="vmm-ov-single-score-tag">{whyModalRow.score}/100</span>
-                )}
               </div>
               <button
                 type="button"

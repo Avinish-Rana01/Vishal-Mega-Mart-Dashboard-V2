@@ -18,8 +18,8 @@ export default function VendorDiscrepancySummaryPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Initial parameters from navigation state or defaults
-  const initialFromDate = location.state?.fromDate || getTodayDate();
+  // Initial parameters from navigation state or defaults (omit From Date by default so all historical data up to today loads)
+  const initialFromDate = location.state?.fromDate ?? '';
   const initialToDate = location.state?.toDate || getTodayDate();
   const initialVendorCode = location.state?.vendorCode || '';
   const initialVendorName = location.state?.vendorName || '';
@@ -140,14 +140,14 @@ export default function VendorDiscrepancySummaryPage() {
   // Handle Clear click
   const handleClear = () => {
     const today = getTodayDate();
-    setFromDate(today);
+    setFromDate('');
     setToDate(today);
     setVendorCode('');
     setVendorName('');
     setSearchTerm('');
     setPageIndex(1);
     setActiveFilters({
-      fromDate: today,
+      fromDate: '',
       toDate: today,
       vendorCode: '',
       vendorName: ''
@@ -440,7 +440,7 @@ export default function VendorDiscrepancySummaryPage() {
             }}
             sortColumn={sortColumn}
             sortDirection={sortDirection}
-            exportFileName={`HU_Discrepancy_VendorWise_Report_${activeFilters.fromDate}_${activeFilters.toDate}.xlsx`}
+            exportFileName={`HU_Discrepancy_VendorWise_Report_${activeFilters.fromDate || 'ALL'}_${activeFilters.toDate}.xlsx`}
             searchPlaceholder="Search Records"
             onSearch={(term) => {
               setSearchTerm(term);

@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar, MapPin, Tag } from 'lucide-react';
 import './ReportStatsHeader.css';
 
-export default function ReportStatsHeader({ storeName, leftLabel, leftValue, date, fromDate, toDate }) {
+export default function ReportStatsHeader({ storeName, leftLabel, leftValue, leftIcon, date, fromDate, toDate }) {
   // Determine date display string
   let dateDisplay = null;
   
@@ -26,6 +26,14 @@ export default function ReportStatsHeader({ storeName, leftLabel, leftValue, dat
         </div>
       );
     }
+  } else if (toDate) {
+    const cleanTo = String(toDate).split('T')[0].trim();
+    dateDisplay = (
+      <div className="report-header-date">
+        <Calendar size={16} />
+        <span>TO DATE : <strong>{cleanTo}</strong></span>
+      </div>
+    );
   } else if (date) {
     dateDisplay = (
       <div className="report-header-date">
@@ -40,7 +48,7 @@ export default function ReportStatsHeader({ storeName, leftLabel, leftValue, dat
   if (leftLabel && leftValue) {
     leftDisplay = (
       <div className="report-header-left">
-        <Tag size={16} />
+        {leftIcon || <Tag size={16} />}
         <span>{leftLabel} : <strong>{leftValue}</strong></span>
       </div>
     );

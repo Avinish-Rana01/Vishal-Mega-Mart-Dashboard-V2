@@ -537,9 +537,6 @@ export const exportScorecardToExcel = (storeRows = [], permissions = {}) => {
       'Store Name': r.storeName || r.storeCode,
     };
 
-    if (!isWarehouseOnly) {
-      row.Score = r.score !== null ? r.score : '';
-    }
     if (permissions.live_stock) {
       row['Stock Coverage (%)'] = r.coveragePct !== null ? Number(r.coveragePct.toFixed(1)) : '';
       row['RFID Stock'] = r.hasLiveStock ? r.rfidStock : '';
@@ -560,10 +557,7 @@ export const exportScorecardToExcel = (storeRows = [], permissions = {}) => {
       row['Return Pending'] = r.hasReturn ? r.returnPending : '';
     }
     if (permissions.dc_validation) {
-      if (isWarehouseOnly) {
-        row['DC Processed HUs'] = r.hasDcValidation ? r.dcProcessed : '';
-      }
-      row['DC Unprocessed HUs'] = r.hasDcValidation ? r.dcUnprocessed : '';
+      row['DC Processed HUs'] = r.hasDcValidation ? r.dcProcessed : '';
       if (isWarehouseOnly) {
         row['Processed Articles'] = r.hasDcValidation ? r.dcProcessedArticleQty : '';
       }
