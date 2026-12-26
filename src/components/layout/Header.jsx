@@ -6,6 +6,7 @@ import { APP_INFO } from '../../config/constants';
 import { clearDashboardReturnPoint, getDashboardScrollContainer } from '../../utils/dashboardNavigationMemory';
 import ChangePasswordModal from '../modals/ChangePasswordModal';
 import { DiwaliHeaderDecorations } from '../festive/DiwaliTheme';
+import { NewYearHeaderDecorations } from '../festive/NewYearTheme';
 import vmmLogoIcon from '../../assets/vmm-icon.svg';
 import './Header.css';
 
@@ -138,6 +139,7 @@ export default function Header({
       }}
     >
       <DiwaliHeaderDecorations />
+      <NewYearHeaderDecorations />
       <div className="vmm-brand-section">
         {onMenuClick && (
           <button 

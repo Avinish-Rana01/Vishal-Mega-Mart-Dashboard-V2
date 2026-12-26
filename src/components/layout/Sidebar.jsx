@@ -4,6 +4,7 @@ import { LayoutDashboard, Building2, Tag, Settings, Truck, ClipboardList, Smartp
 import { useAuth } from '../../context/AuthContext';
 import { clearDashboardReturnPoint, getDashboardScrollContainer } from '../../utils/dashboardNavigationMemory';
 import { DiwaliSidebarDecorations } from '../festive/DiwaliTheme';
+import { NewYearSidebarDecorations } from '../festive/NewYearTheme';
 import './Sidebar.css';
 
 const standaloneReportPaths = ['/reports/tag-cleaning', '/reports/stock-take'];
@@ -237,6 +238,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   return (
     <aside className="vmm-sidebar">
       <DiwaliSidebarDecorations />
+      <NewYearSidebarDecorations />
       <nav className="vmm-sidebar-nav">
         {menuConfig.map((menu) => {
           const Icon = menu.icon;

@@ -16,6 +16,8 @@
 }
 
 .vmm-brand-section {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 0;
@@ -120,6 +122,8 @@ main.vmm-dashboard-body:focus:not(:focus-visible) {
 
 /* User & Action Buttons */
 .vmm-header-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: clamp(8px, 2vw, 16px);

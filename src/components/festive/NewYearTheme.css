@@ -1,0 +1,300 @@
+/* ==========================================================================
+   New Year Festive Theme - Header & Sidebar Decorations
+   ========================================================================== */
+
+/* --- Keyframe Animations (GPU compositor friendly: transform & opacity) --- */
+@keyframes ny-star-twinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.92) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08) rotate(8deg);
+  }
+}
+
+@keyframes ny-ornament-sway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes ny-bulb-glow {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ny-badge-shimmer {
+  0%, 100% {
+    opacity: 0.92;
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.015);
+  }
+}
+
+@keyframes ny-float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+/* --- Header Festive Wrapper --- */
+.ny-header-decorations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Crisp sapphire-to-gold celebration hairline along header top edge */
+.ny-header-decorations::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(37, 99, 235, 0.32) 22%,
+    rgba(245, 158, 11, 0.72) 50%,
+    rgba(37, 99, 235, 0.32) 78%,
+    transparent 100%
+  );
+}
+
+/* Subtle Soft Radial Champagne Glow behind Center Greeting */
+.ny-header-decorations::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 380px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(254, 243, 199, 0.42) 0%,
+    rgba(239, 246, 255, 0.25) 48%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+/* Centered Editorial New Year 2027 Composition */
+.ny-header-centerpiece {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ny-header-spray {
+  width: 30px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ny-header-greeting-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ny-header-greeting {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.15;
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 38%, #d97706 72%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ny-header-year-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+  color: #fef08a;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Subtle Peripheral Confetti Clusters outside Center Greeting */
+.ny-header-confetti-left {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 210px);
+  width: 44px;
+  height: 32px;
+  transform: translateY(-50%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.ny-header-confetti-right {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 166px);
+  width: 44px;
+  height: 32px;
+  transform: translateY(-50%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* Compact 36px no-breadcrumb header adjustment */
+.vmm-top-header--no-breadcrumb .ny-header-centerpiece {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+/* --- Sidebar Festive Decorations --- */
+.ny-sidebar-decorations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden !important;
+  contain: paint;
+  content-visibility: auto;
+  contain-intrinsic-size: 65px 600px;
+  z-index: 1;
+}
+
+.ny-sidebar-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+/* Decorative Four-Point Stars below nav items */
+.ny-sidebar-star-1 {
+  position: absolute;
+  bottom: 118px;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  opacity: 0.82;
+  z-index: 2;
+}
+
+.ny-sidebar-star-2 {
+  position: absolute;
+  bottom: 84px;
+  right: 11px;
+  width: 15px;
+  height: 15px;
+  opacity: 0.78;
+  z-index: 2;
+}
+
+/* Bottom 2027 Golden Crest & Champagne Toast */
+.ny-sidebar-bottom-emblem {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  z-index: 2;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.28));
+}
+
+.ny-sidebar-year-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fef08a;
+  background: rgba(15, 23, 42, 0.26);
+  border: 1px solid rgba(254, 240, 138, 0.4);
+  border-radius: 999px;
+  padding: 1px 6px;
+  line-height: 1.25;
+}
+
+/* Motion only when user has NOT requested reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .ny-header-spray,
+  .ny-header-confetti-left,
+  .ny-header-confetti-right,
+  .ny-sidebar-star-1 {
+    animation: ny-star-twinkle 3.4s ease-in-out infinite;
+  }
+
+  .ny-header-spray--right,
+  .ny-header-confetti-right,
+  .ny-sidebar-star-2 {
+    animation: ny-star-twinkle 3.8s ease-in-out infinite 1s;
+  }
+
+  .ny-sidebar-bottom-icon {
+    animation: ny-float-slow 3.4s ease-in-out infinite;
+  }
+}
+
+/* Responsive safeguards so decorations never crowd smaller viewports */
+@media (max-width: 1140px) {
+  .ny-header-confetti-left,
+  .ny-header-confetti-right {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ny-header-spray {
+    display: none;
+  }
+  .ny-header-greeting {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 720px) {
+  .ny-header-decorations {
+    display: none;
+  }
+}
