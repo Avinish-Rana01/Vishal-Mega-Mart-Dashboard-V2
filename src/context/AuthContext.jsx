@@ -111,6 +111,8 @@ export const AuthProvider = ({ children }) => {
     setIsLoggedIn(false);
     sessionStorage.removeItem('vmm_user');
     sessionStorage.removeItem('vmm_login_time');
+    sessionStorage.removeItem('VMM_DASH_STATE_dashboard_active_tab');
+    sessionStorage.removeItem('VMM_DASHBOARD_RETURN_POINT');
     // Also clear any legacy localStorage keys
     localStorage.removeItem('vmm_user');
     localStorage.removeItem('vmm_login_time');

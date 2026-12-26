@@ -9,7 +9,7 @@ import WorkInProgress from '../../components/common/WorkInProgress';
 import DashboardShimmer from '../../components/common/DashboardShimmer';
 import { useAuth } from '../../context/AuthContext';
 import { liveStockSocket } from '../../services/liveStockSocket';
-import { getDashboardReturnPoint, clearDashboardReturnPoint, getDashboardScrollContainer, useSessionState } from '../../utils/dashboardNavigationMemory';
+import { getDashboardReturnPoint, clearDashboardReturnPoint, getDashboardScrollContainer } from '../../utils/dashboardNavigationMemory';
 import OverviewSection from './sections/OverviewSection';
 import LiveStockSection from './sections/LiveStockSection';
 import CycleCountSection from './sections/CycleCountSection';
@@ -253,6 +253,7 @@ const SECTION_TO_TAB = DASHBOARD_TABS.reduce((acc, tab) => {
 }, {});
 
 const DEFAULT_TAB_IDS = DASHBOARD_TABS.map((t) => t.id);
+const ENABLE_TAB_REORDER = false;
 
 const loadTabPrefs = (storageKey) => {
   try {
@@ -345,14 +346,17 @@ export default function DashboardPage() {
     [hasSection]
   );
 
-  // Apply user's pinned-left + custom drag order while strictly respecting role permissions
+  // When drag-reorder is disabled, keep unpinned tabs in their exact original DEFAULT_TAB_IDS order
+  // so pinning & unpinning a tab always returns it to its original position with zero shuffling.
   const visibleTabs = useMemo(() => {
     const byId = new Map(permittedTabs.map((t) => [t.id, t]));
     const pinnedSet = new Set(tabPrefs.pinned);
-    const orderedIds = [...new Set([...tabPrefs.order, ...permittedTabs.map((t) => t.id)])];
+    const baseOrder = ENABLE_TAB_REORDER
+      ? [...new Set([...tabPrefs.order, ...permittedTabs.map((t) => t.id)])]
+      : [...new Set([...DEFAULT_TAB_IDS, ...permittedTabs.map((t) => t.id)])];
     const pinned = [];
     const unpinned = [];
-    for (const id of orderedIds) {
+    for (const id of baseOrder) {
       const tab = byId.get(id);
       if (!tab) continue;
       if (pinnedSet.has(id)) pinned.push(tab);
@@ -364,11 +368,13 @@ export default function DashboardPage() {
   const pinnedSet = useMemo(() => new Set(tabPrefs.pinned), [tabPrefs.pinned]);
 
   const defaultTabId = useMemo(() => {
+    const firstPinned = visibleTabs.find((tab) => pinnedSet.has(tab.id));
+    if (firstPinned) return firstPinned.id;
     const firstLive = visibleTabs.find((tab) => tab.isOverview || tab.sections.length > 0);
     return firstLive?.id || visibleTabs[0]?.id || 'overview';
-  }, [visibleTabs]);
+  }, [visibleTabs, pinnedSet]);
 
-  const [storedTab, setStoredTab] = useSessionState('dashboard_active_tab', defaultTabId);
+  const [storedTab, setStoredTab] = useState(defaultTabId);
   const tabListRef = useRef(null);
   const scrollAreaRef = useRef(null);
   const tabRefs = useRef({});
@@ -500,25 +506,14 @@ export default function DashboardPage() {
     };
   }, [contextMenu]);
 
+  // Single-default pin: pinning a tab sets it as the default tab at the front of the bar
+  // without mutating base tab order, so unpinning restores its exact original position.
   const handleTogglePin = useCallback((tabId) => {
     setContextMenu(null);
     updateTabPrefs((prev) => {
       const isPinned = prev.pinned.includes(tabId);
-      const nextPinned = isPinned
-        ? prev.pinned.filter((id) => id !== tabId)
-        : [...prev.pinned, tabId];
-      // Place unpinned tab at the start of unpinned order so it sits neatly next to pinned group
-      let nextOrder = prev.order;
-      if (isPinned) {
-        const rest = prev.order.filter((id) => id !== tabId);
-        const lastPinnedIdx = rest.reduce(
-          (acc, id, idx) => (nextPinned.includes(id) ? idx : acc),
-          -1
-        );
-        rest.splice(lastPinnedIdx + 1, 0, tabId);
-        nextOrder = rest;
-      }
-      return { order: nextOrder, pinned: nextPinned };
+      const nextPinned = isPinned ? [] : [tabId];
+      return { order: prev.order, pinned: nextPinned };
     });
   }, [updateTabPrefs]);
 
@@ -578,7 +573,7 @@ export default function DashboardPage() {
     justDraggedRef.current = false;
     settleRef.current?.();
     settleRef.current = null;
-    if (isMobile || e.pointerType === 'touch') return;
+    if (!ENABLE_TAB_REORDER || isMobile || e.pointerType === 'touch') return;
     setContextMenu(null);
     tabDragRef.current = beginTabDrag(e, (source, target) => {
       reorderingRef.current = true;
@@ -928,8 +923,7 @@ export default function DashboardPage() {
                 id={`dash-tab-${tab.id}`}
                 aria-selected={isActive}
                 aria-controls={`dash-panel-${tab.id}`}
-                aria-label={isPinned ? `${tab.label} (Pinned)` : undefined}
-                title={isPinned ? `${tab.label} (Pinned — right-click to unpin)` : 'Drag to reorder · Right-click to pin'}
+                title={isPinned ? `${tab.label} (Pinned default — right-click to unpin)` : (ENABLE_TAB_REORDER ? 'Drag to reorder · Right-click to pin' : 'Right-click to pin as default')}
                 className={classes}
                 data-dashboard-tab={tab.id}
                 draggable={false}
@@ -949,7 +943,10 @@ export default function DashboardPage() {
                 {TAB_FAVICONS[tab.id] && (
                   <span className="vmm-dash-tab-icon">{TAB_FAVICONS[tab.id]}</span>
                 )}
-                {!isPinned && <span className="vmm-dash-tab-label">{tab.label}</span>}
+                <span className="vmm-dash-tab-label">{tab.label}</span>
+                {isPinned && (
+                  <Pin size={11.5} strokeWidth={2.3} className="vmm-dash-tab-pin-icon" aria-hidden="true" />
+                )}
                 {hasLiveUpdate && (
                   <span
                     className="vmm-dash-tab-live-dot"

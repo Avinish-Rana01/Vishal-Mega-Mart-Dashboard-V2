@@ -186,11 +186,13 @@
   font-weight: 600;
 }
 
-/* Chrome-style Pinned Tabs */
-.vmm-dash-tab-btn.is-pinned {
-  padding: 7px 11px 8px 11px;
-  min-width: 38px;
-  justify-content: center;
+/* Pinned Default Tab — keep full label & normal width, show pin icon on right */
+.vmm-dash-tab-pin-icon {
+  margin-left: 2px;
+  color: #2563eb;
+  opacity: 0.85;
+  transform: rotate(35deg);
+  flex-shrink: 0;
 }
 
 .vmm-dash-tab-btn.is-last-pinned::after {
@@ -304,18 +306,10 @@
 }
 
 /* A live update must not move neighbouring tabs or invalidate drag geometry. */
-.vmm-dash-tab-btn:not(.is-pinned) .vmm-dash-tab-live-dot {
+.vmm-dash-tab-btn .vmm-dash-tab-live-dot {
   position: absolute;
   top: 5px;
   right: 2px;
-}
-
-.vmm-dash-tab-btn.is-pinned .vmm-dash-tab-live-dot {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 6px;
-  height: 6px;
 }
 
 @keyframes vmmTabLivePulse {
