@@ -233,6 +233,44 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     return list;
   }, [hasSection, hasDashboardAccess, handleDashboardClick]);
 
+  // Smooth Up/Down arrow-key switching between sidebar modules (matching Dashboard Left/Right tab switching)
+  useEffect(() => {
+    if (isOpen || menuConfig.length < 2) return;
+
+    const handleSidebarArrow = (e) => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+
+      const target = e.target;
+      if (target && target instanceof Element) {
+        if (target.closest('input, textarea, select, [contenteditable="true"], [role="listbox"], [role="menu"], [role="combobox"]')) {
+          return;
+        }
+        if (target.isContentEditable) return;
+      }
+      if (window.getSelection()?.isCollapsed === false) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"], .vmm-pw-backdrop, .vmm-modal-overlay')) return;
+
+      const currentIdx = menuConfig.findIndex((m) => m.isActive(location.pathname));
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      const baseIdx = currentIdx >= 0 ? currentIdx : (step === 1 ? -1 : 0);
+      const nextIdx = (baseIdx + step + menuConfig.length) % menuConfig.length;
+      const nextMenu = menuConfig[nextIdx];
+      if (!nextMenu) return;
+
+      e.preventDefault();
+      setHoveredMenuId(null);
+      if (nextMenu.onIconClick) {
+        nextMenu.onIconClick(e);
+      } else if (nextMenu.defaultTo) {
+        navigate(nextMenu.defaultTo);
+      }
+    };
+
+    window.addEventListener('keydown', handleSidebarArrow);
+    return () => window.removeEventListener('keydown', handleSidebarArrow);
+  }, [isOpen, menuConfig, location.pathname, navigate]);
+
   if (isOpen) return <MobileNavigation menus={menuConfig} setIsOpen={setIsOpen} />;
 
   return (

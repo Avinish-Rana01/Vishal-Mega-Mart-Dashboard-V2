@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, Loader2, Search, Inbox } from 'lucide-react';
+import { ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Loader2, Search, Inbox } from 'lucide-react';
 import useMobileViewport from '../../hooks/useMobileViewport';
 
 // Keep scroll updates local so a swipe doesn't re-render the table's rows.
@@ -206,12 +206,12 @@ export default function BaseDataTable({
                         <span className="vmm-sort-icon-box">
                           {isSorted ? (
                             activeSortDir === 'asc' ? (
-                              <ChevronUp size={13} className="vmm-sort-active" />
+                              <ArrowUp size={13} strokeWidth={2.2} className="vmm-sort-active" />
                             ) : (
-                              <ChevronDown size={13} className="vmm-sort-active" />
+                              <ArrowDown size={13} strokeWidth={2.2} className="vmm-sort-active" />
                             )
                           ) : (
-                            <ChevronsUpDown size={12} className="vmm-sort-idle" />
+                            <ArrowUpDown size={13} strokeWidth={2} className="vmm-sort-idle" />
                           )}
                         </span>
                       )}
