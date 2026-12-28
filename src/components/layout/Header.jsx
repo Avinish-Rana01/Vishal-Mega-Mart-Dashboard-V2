@@ -6,7 +6,7 @@ import { APP_INFO } from '../../config/constants';
 import { clearDashboardReturnPoint, getDashboardScrollContainer } from '../../utils/dashboardNavigationMemory';
 import ChangePasswordModal from '../modals/ChangePasswordModal';
 import { DiwaliHeaderDecorations } from '../festive/DiwaliTheme';
-import { NewYearHeaderDecorations } from '../festive/NewYearTheme';
+import { IS_NEW_YEAR_THEME_ENABLED, NewYearHeaderDecorations } from '../festive/NewYearTheme';
 import vmmLogoIcon from '../../assets/vmm-icon.svg';
 import './Header.css';
 
@@ -131,15 +131,15 @@ export default function Header({
 
   return (
     <header
-      className={`vmm-top-header${!breadcrumb ? ' vmm-top-header--no-breadcrumb' : ''}`}
+      className={`vmm-top-header${!breadcrumb ? ' vmm-top-header--no-breadcrumb' : ''}${IS_NEW_YEAR_THEME_ENABLED ? ' ny-header' : ''}`}
       style={{
         position: 'relative',
         zIndex: 1000,
-        ...(!breadcrumb ? { height: '36px', alignItems: 'flex-start', paddingTop: '6px' } : {}),
+        ...(!breadcrumb && { height: '36px' }),
+        ...(!breadcrumb && !IS_NEW_YEAR_THEME_ENABLED && { alignItems: 'flex-start', paddingTop: '6px' }),
       }}
     >
       <DiwaliHeaderDecorations />
-      <NewYearHeaderDecorations />
       <div className="vmm-brand-section">
         {onMenuClick && (
           <button 
@@ -201,6 +201,8 @@ export default function Header({
           )}
         </div>
       </div>
+
+      <NewYearHeaderDecorations />
 
       <div className="vmm-header-actions" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(8px, 2vw, 16px)' }}>
         <div id="vmm-header-module-slot" style={{ display: 'flex', alignItems: 'center', gap: '8px' }} />

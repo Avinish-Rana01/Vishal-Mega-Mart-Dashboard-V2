@@ -26,84 +26,75 @@ export const Starburst = ({ size = 20, primaryColor = '#f59e0b', coreColor = '#f
   </svg>
 );
 
-/**
- * Fine Champagne & Royal-Blue Firework Spray SVG framing the Header Greeting
- */
-export const HeaderSparkleSpray = ({ flip = false }) => (
-  <svg
-    viewBox="0 0 34 30"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{ width: '100%', height: '100%', transform: flip ? 'scaleX(-1)' : undefined }}
-  >
-    {/* Radiating celebration arcs */}
-    <path d="M29 15 Q 20 11, 13 6" stroke="#d97706" strokeWidth="1.25" strokeLinecap="round" strokeOpacity="0.78" />
-    <path d="M29 15 Q 19 15, 9 15" stroke="#2563eb" strokeWidth="1.15" strokeLinecap="round" strokeOpacity="0.7" />
-    <path d="M29 15 Q 20 19, 13 24" stroke="#f59e0b" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.78" />
-
-    {/* Starburst tips */}
-    <path d="M10 4 L10.8 6.2 L13 7 L10.8 7.8 L10 10 L9.2 7.8 L7 7 L9.2 6.2 Z" fill="#f59e0b" />
-    <path d="M6 13 L6.6 14.4 L8 15 L6.6 15.6 L6 17 L5.4 15.6 L4 15 L5.4 14.4 Z" fill="#2563eb" />
-    <circle cx="11.5" cy="24.5" r="1.4" fill="#e11d48" opacity="0.8" />
-    <circle cx="20" cy="7.5" r="1.2" fill="#fbbf24" />
+// Each ray group repeats around the same centre, so the bursts stay round
+// even when the space between the brand and the account controls changes.
+const Firework = ({ className }) => (
+  <svg className={className} viewBox="-24 -24 48 48" fill="currentColor">
+    {[0, 60, 120, 180, 240, 300].map(angle => (
+      <g key={angle} transform={`rotate(${angle})`}>
+        <path d="M0 -4 Q-1 -11 0 -19 Q1 -11 0 -4 M2 -4 Q3 -11 7 -15 Q5 -10 2 -4 M4 -3 Q9 -10 15 -12 Q10 -8 4 -3" />
+        <circle cy="-21.5" r="1.1" />
+        <circle cx="8" cy="-17.5" r=".85" />
+        <circle cx="17" cy="-13.5" r=".85" />
+      </g>
+    ))}
+    <circle r="2" />
   </svg>
 );
 
-/**
- * Minimal Confetti & Sparkle Cluster SVG for Header Peripheral Accents
- */
-export const ConfettiSparkleCluster = ({ flip = false }) => (
-  <svg
-    viewBox="0 0 48 34"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    style={{ width: '100%', height: '100%', transform: flip ? 'scaleX(-1)' : undefined }}
-  >
-    {/* Tilted Metallic Confetti Ribbons */}
-    <rect x="26" y="7" width="5" height="2" rx="1" transform="rotate(-24 26 7)" fill="#3b82f6" opacity="0.65" />
-    <rect x="10" y="21" width="5" height="2" rx="1" transform="rotate(28 10 21)" fill="#d97706" opacity="0.7" />
-    <circle cx="24" cy="25" r="1.4" fill="#0ea5e9" opacity="0.65" />
-    <circle cx="38" cy="12" r="1.3" fill="#fbbf24" opacity="0.8" />
-    <path d="M16 7 L16.9 10.1 L20 11 L16.9 11.9 L16 15 L15.1 11.9 L12 11 L15.1 10.1 Z" fill="#f59e0b" opacity="0.85" />
-  </svg>
+const CelebrationSky = ({ side }) => (
+  <div className={`ny-sky ny-sky--${side}`}>
+    <svg className="ny-trails" viewBox="0 0 360 48" preserveAspectRatio="none" fill="none">
+      <path d="M0 18 C110 76 205 3 360 48" stroke="#669feb" opacity=".65" />
+      <path d="M0 2 C117 71 226 19 360 48" stroke="#edab40" strokeWidth="1.6" />
+      <path d="M0 8 C112 74 231 21 360 48" stroke="#ffd98a" strokeWidth=".8" />
+    </svg>
+    <Firework className="ny-burst ny-burst--distant" />
+    <Firework className="ny-burst ny-burst--gold" />
+    <span className="ny-glint"><Starburst size={11} /></span>
+  </div>
 );
 
-/**
- * Full New Year Header Festive Overlay
- */
-export const NewYearHeaderDecorations = ({ enabled = IS_NEW_YEAR_THEME_ENABLED }) => {
+// The zero doubles as a clock just before midnight.
+const NewYearMark = () => {
+  const gold = React.useId();
+  const two = 'M1 10C1 4 5 1 11 1C17 1 21 4 21 9C21 14 17 16 9 22H21V27H1V23L12 13C17 9 15 6 11 6C8 6 7 8 7 10Z';
+
+  return (
+    <svg className="ny-header-year" viewBox="0 0 96 28" fill={`url(#${gold})`}>
+      <defs>
+        <linearGradient id={gold} x2="0" y2="1">
+          <stop stopColor="#a85604" />
+          <stop offset=".4" stopColor="#d5890a" />
+          <stop offset="1" stopColor="#a14a04" />
+        </linearGradient>
+      </defs>
+      <path d={two} />
+      <circle cx="37" cy="14" r="11.2" fill="none" stroke={`url(#${gold})`} strokeWidth="4" />
+      <path d="M32.8 8 37 14V9" fill="none" stroke="#a85604" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="37" cy="14" r="1.6" />
+      <path d={two} transform="translate(52)" />
+      <path d="M75 1H95V5L84 27H77L88 6H75Z" />
+    </svg>
+  );
+};
+
+export const NewYearHeaderDecorations = React.memo(function NewYearHeaderDecorations({
+  enabled = IS_NEW_YEAR_THEME_ENABLED,
+}) {
   if (!enabled) return null;
 
   return (
     <div className="ny-header-decorations" aria-hidden="true">
-      {/* Subtle Peripheral Confetti */}
-      <div className="ny-header-confetti-left">
-        <ConfettiSparkleCluster />
+      <CelebrationSky side="left" />
+      <div className="ny-header-greeting">
+        <span className="ny-header-wish">Happy New Year</span>
+        <NewYearMark />
       </div>
-
-      {/* Cohesive Centered Greeting: Spray + "Happy New Year" + Sapphire/Gold 2027 Badge + Spray */}
-      <div className="ny-header-centerpiece">
-        <div className="ny-header-spray">
-          <HeaderSparkleSpray />
-        </div>
-
-        <div className="ny-header-greeting-wrap">
-          <span className="ny-header-greeting">Happy New Year</span>
-          <span className="ny-header-year-pill">2027</span>
-        </div>
-
-        <div className="ny-header-spray ny-header-spray--right">
-          <HeaderSparkleSpray flip />
-        </div>
-      </div>
-
-      {/* Subtle Peripheral Confetti */}
-      <div className="ny-header-confetti-right">
-        <ConfettiSparkleCluster flip />
-      </div>
+      <CelebrationSky side="right" />
     </div>
   );
-};
+});
 
 /**
  * Sidebar Celebration Canvas:
@@ -359,33 +350,77 @@ export const NewYearSidebarCanvas = () => {
   return <canvas ref={canvasRef} className="ny-sidebar-canvas" aria-hidden="true" />;
 };
 
-/**
- * Champagne Flutes Toast Emblem SVG for Bottom of Sidebar
- */
-export const ChampagneToastIcon = ({ size = 34 }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    {/* Sparkle above glasses */}
-    <path d="M24 3 L25.2 7.2 L29.4 8.4 L25.2 9.6 L24 13.8 L22.8 9.6 L18.6 8.4 L22.8 7.2 Z" fill="#fef08a" />
-    <circle cx="15" cy="9" r="1.2" fill="#7dd3fc" />
-    <circle cx="33" cy="9" r="1.2" fill="#fbbf24" />
+const ChampagneFlute = ({ glass, gold, right = false }) => (
+  <g transform={right ? 'translate(112 0) scale(-1 1)' : undefined}>
+    <g className="ny-toast-glass">
+      <g transform="translate(42.5 21) rotate(18.5)">
+        {/* Flared foot and stem */}
+        <ellipse cy="82" rx="14" ry="3.3" fill={glass} stroke="#dff7ff" strokeWidth="1.4" />
+        <path d="M-13 82Q-1.7 80-1.7 73V52H1.7V73Q1.7 80 13 82Q0 84-13 82Z" fill={glass} />
+        <path d="M-5 81Q-.6 79-.6 74V52M-10 83Q-4 85 4 84" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
 
-    {/* Left Champagne Flute (tilted slightly right) */}
-    <g transform="rotate(-12 18 28)">
-      <path d="M13 15 L22 15 L20.5 27 C20 30, 15 30, 14.5 27 Z" fill="#fef08a" fillOpacity="0.32" stroke="#fde047" strokeWidth="1.4" />
-      <path d="M14.2 21 L20.8 21 L20.2 27 C19.8 29.2, 15.2 29.2, 14.8 27 Z" fill="#fbbf24" fillOpacity="0.75" />
-      <line x1="17.5" y1="29.5" x2="17.5" y2="39" stroke="#fde047" strokeWidth="1.5" />
-      <line x1="13.5" y1="39.5" x2="21.5" y2="39.5" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
-    </g>
+        {/* Clear bowl and champagne. The surface compensates for the tilt. */}
+        <path d="M-14.2 0C-13 12-14 30-10 40C-7 48-2 48-1.7 54H1.7C2 48 7 48 10 40C14 30 13 12 14.2 0Z"
+          fill={glass} stroke="#d8f3ff" strokeWidth="1.2" />
+        <path d="M-11.6 20L11.9 12C11.4 28 10.8 43 0 48C-8.4 44-11 36-11.6 20Z" fill={gold} />
+        <g className="ny-champagne-surface">
+          <ellipse cy="16" rx="12.4" ry="2.4" transform="rotate(-18.5 0 16)" fill="#fff4bb" stroke="#fffde5" />
+        </g>
+        <path d="M-7 40Q0 48 7 40Q0 56-7 40Z" fill="#ffb838" opacity=".7" />
+        <circle cx={right ? 6 : 4} cy="30" r=".9" fill="#fffbe2" />
+        <g className="ny-champagne-bubbles" fill="#fffef2" style={{ animationDelay: right ? '-1.3s' : '0s' }}>
+          <circle cx="-4" cy="28" r="1.4" />
+          <circle cx={right ? 2 : 5} cy="24" r="1.2" />
+          <circle cx={right ? -1 : 2} cy="34" r="1.4" />
+          <circle cx="-2" cy="39" r=".9" />
+        </g>
 
-    {/* Right Champagne Flute (tilted slightly left) */}
-    <g transform="rotate(12 30 28)">
-      <path d="M26 15 L35 15 L33.5 27 C33 30, 28 30, 27.5 27 Z" fill="#fef08a" fillOpacity="0.32" stroke="#fde047" strokeWidth="1.4" />
-      <path d="M27.2 21 L33.8 21 L33.2 27 C32.8 29.2, 28.2 29.2, 27.8 27 Z" fill="#fbbf24" fillOpacity="0.75" />
-      <line x1="30.5" y1="29.5" x2="30.5" y2="39" stroke="#fde047" strokeWidth="1.5" />
-      <line x1="26.5" y1="39.5" x2="34.5" y2="39.5" stroke="#fde047" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Thin elliptical lip and tapered reflections */}
+        <ellipse rx="14.2" ry="3" fill="#bfe9ff" fillOpacity=".23" stroke="white" strokeWidth="1.7" />
+        <path d="M-11 5L-8 6Q-9 29-6 38Q-11 26-11 5ZM10 5L12 4L10 27Z" fill="white" opacity=".94" />
+        <path d="M-6 45Q0 51 6 45Q0 56-6 45Z" fill="white" />
+      </g>
     </g>
-  </svg>
+  </g>
 );
+
+export const ChampagneToastIcon = ({ size = 56 }) => {
+  const id = React.useId();
+  const glass = `url(#${id}-glass)`;
+  const gold = `url(#${id}-gold)`;
+
+  return (
+    <svg width={size} height={size} viewBox="0 0 112 112" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-glass`}>
+          <stop stopColor="#f5fdff" />
+          <stop offset=".12" stopColor="#b3eaff" stopOpacity=".5" />
+          <stop offset=".25" stopColor="#fff" stopOpacity=".85" />
+          <stop offset=".42" stopColor="#ecfaff" stopOpacity=".12" />
+          <stop offset=".75" stopColor="#93cfff" stopOpacity=".28" />
+          <stop offset=".9" stopColor="#fff" stopOpacity=".9" />
+          <stop offset="1" stopColor="#c7f0ff" stopOpacity=".44" />
+        </linearGradient>
+        <linearGradient id={`${id}-gold`}>
+          <stop stopColor="#d27b00" />
+          <stop offset=".18" stopColor="#ffb61b" />
+          <stop offset=".42" stopColor="#ffdf61" />
+          <stop offset=".63" stopColor="#fff1a6" />
+          <stop offset=".9" stopColor="#f99b0a" />
+          <stop offset="1" stopColor="#ffe89b" />
+        </linearGradient>
+      </defs>
+
+      <ChampagneFlute glass={glass} gold={gold} />
+      <ChampagneFlute glass={glass} gold={gold} right />
+      <g className="ny-toast-glint">
+        <path d="M56 4Q57 12 65 13Q57 14 56 24Q55 14 47 13Q55 12 56 4" fill="#fff5ac" />
+        <path d="M39 6L44 11M73 6L68 11" stroke="#ffdc76" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="56" cy="13" r="2.5" fill="white" />
+      </g>
+    </svg>
+  );
+};
 
 /**
  * Full New Year Sidebar Festive Overlay
@@ -394,23 +429,22 @@ export const NewYearSidebarDecorations = ({ enabled = IS_NEW_YEAR_THEME_ENABLED 
   if (!enabled) return null;
 
   return (
-    <div className="ny-sidebar-decorations" aria-hidden="true">
-      <NewYearSidebarCanvas />
-
-      <div className="ny-sidebar-star-1">
-        <Starburst size={18} primaryColor="#fbbf24" coreColor="#ffffff" />
+    <>
+      <div className="ny-sidebar-decorations" aria-hidden="true">
+        <NewYearSidebarCanvas />
       </div>
-
-      <div className="ny-sidebar-star-2">
-        <Starburst size={15} primaryColor="#7dd3fc" coreColor="#ffffff" />
-      </div>
-
-      <div className="ny-sidebar-bottom-emblem">
-        <div className="ny-sidebar-bottom-icon">
-          <ChampagneToastIcon size={32} />
+      <div className="ny-sidebar-accents" aria-hidden="true">
+        <div className="ny-sidebar-star-1">
+          <Starburst size={18} primaryColor="#fbbf24" coreColor="#ffffff" />
         </div>
-        <span className="ny-sidebar-year-tag">2027</span>
+        <div className="ny-sidebar-star-2">
+          <Starburst size={15} primaryColor="#7dd3fc" coreColor="#ffffff" />
+        </div>
+        <div className="ny-sidebar-bottom-emblem">
+          <ChampagneToastIcon />
+          <span className="ny-sidebar-year-tag">2027</span>
+        </div>
       </div>
-    </div>
+    </>
   );
 };

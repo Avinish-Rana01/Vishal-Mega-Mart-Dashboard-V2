@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useLiveStock } from '../../../hooks/useDashboardData';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, LabelList } from 'recharts';
 import DashboardShimmer from '../../../components/common/DashboardShimmer';
-import { RefreshCw, Store, Database, LineChart, Target } from 'lucide-react';
+import { RefreshCw, Store, Database, LineChart, Target, ExternalLink } from 'lucide-react';
+import NeuromorphicButton from '../../../components/common/NeuromorphicButton';
+import LiveStockDetailsModal from '../../../components/modals/LiveStockDetailsModal';
 import ChartPaginator from '../../../components/common/ChartPaginator';
 import KpiCard2 from '../../../components/charts/KpiCard2';
 import LiveTickerValue from '../../../components/common/LiveTickerValue';
@@ -180,6 +182,7 @@ export default function LiveStockSection() {
 
   // Sorting State
   const [sortBy, setSortBy] = useSessionState('ls_sort_by', 'CODE_ASC'); // Active sorting metric (e.g., Variance, Accuracy)
+  const [isViewAllOpen, setIsViewAllOpen] = React.useState(false);
 
   /**
    * Validates and applies the user's custom filter criteria.
@@ -435,7 +438,7 @@ export default function LiveStockSection() {
           <ChartToolbar
             leftContent="STORE PERFORMANCE"
             rightContent={
-              <>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 {/* Accuracy Filter Controls */}
                 <div className="ls-filter-container">
                   <div className="ls-filter-label">All Stores</div>
@@ -477,7 +480,21 @@ export default function LiveStockSection() {
                   onClear={() => setSearchStore('')}
                   placeholder="Search Store..."
                 />
-              </>
+                <NeuromorphicButton
+                  value="View All"
+                  icon={<ExternalLink size={12} />}
+                  onClick={() => setIsViewAllOpen(true)}
+                  disabled={!data || data.length === 0}
+                  style={{
+                    height: '28px',
+                    minHeight: '28px',
+                    padding: '0 13px',
+                    borderWidth: '1px',
+                    boxShadow: '0 1px 4px rgba(59, 130, 246, 0.1)',
+                    boxSizing: 'border-box'
+                  }}
+                />
+              </div>
             }
           />
 
@@ -620,6 +637,13 @@ export default function LiveStockSection() {
         </div>
 
         </div> {/* End Side-by-Side Wrapper */}
+
+      {isViewAllOpen && (
+        <LiveStockDetailsModal
+          data={data}
+          onClose={() => setIsViewAllOpen(false)}
+        />
+      )}
     </div>
   );
 }
