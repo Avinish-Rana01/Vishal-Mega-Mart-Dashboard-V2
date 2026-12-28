@@ -412,8 +412,9 @@ export default function LiveStockDetailsModal({ data = [], onClose }) {
       onClick={handleFullSapExport}
       disabled={normalizedRows.length === 0}
       style={{
-        background: 'linear-gradient(135deg, #0f766e 0%, #10B981 100%)',
-        border: 'none'
+        background: '#3B82F6',
+        border: 'none',
+        boxShadow: '0 2px 6px rgba(59, 130, 246, 0.25)'
       }}
       title="Stream detailed article-level SAP stock Excel for all your authorized stores"
     >

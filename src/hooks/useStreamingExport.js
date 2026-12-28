@@ -38,6 +38,16 @@ export const useStreamingExport = () => {
 
   const cancelExport = useCallback(() => {
     clearTimers();
+    const iframe = document.getElementById('vmm-download-frame');
+    if (iframe) {
+      try {
+        iframe.contentWindow?.stop?.();
+      } catch {
+        // Cross-origin iframe blocks contentWindow.stop(); reset src & remove below
+      }
+      iframe.src = 'about:blank';
+      iframe.remove();
+    }
     setIsExporting(false);
     setProgressPercent(0);
   }, [clearTimers]);

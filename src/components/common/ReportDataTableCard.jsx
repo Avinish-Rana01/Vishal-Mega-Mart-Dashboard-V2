@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import * as XLSX from 'xlsx';
+import { Search, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight, FileSpreadsheet } from 'lucide-react';
 import BaseDataTable from './BaseDataTable';
 import useMobileViewport from '../../hooks/useMobileViewport';
 import ExportOptionsModal from './ExportOptionsModal';
@@ -393,19 +394,15 @@ export default function ReportDataTableCard({
                 onClick={handleExportButtonClick}
                 disabled={isLoading || isRefreshing}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px', verticalAlign: 'text-bottom' }}>
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                {MobileList ? 'Export to Excel' : 'Export Data To Excel'}
+                <FileSpreadsheet size={14} strokeWidth={2.1} aria-hidden="true" />
+                <span>Export to Excel</span>
               </button>
             )
           )}
           {extraToolbarActions}
-          
+
           <div className="ls-entries-select">
-            <span>{MobileList ? 'Rows' : 'Show'}</span>
+            <span>Rows:</span>
             
             <div className="custom-select-container" ref={pageSizeDropdownRef} style={{ position: 'relative' }}>
               <div 
@@ -420,39 +417,39 @@ export default function ReportDataTableCard({
               
               {isDropdownOpen && (
                 <div className="custom-select-menu">
-                    {pageSizeOptions.map(option => (
-                      <div 
-                        key={option} 
-                        className={`custom-select-option ${pageSize === option ? 'selected' : ''}`}
-                        onClick={() => {
-                          if (onPageSizeChange) {
-                            onPageSizeChange(option);
-                          }
-                          if (onPageChange) {
-                            onPageChange(1);
-                          }
-                          setIsDropdownOpen(false);
-                        }}
-                      >
-                        {option}
-                      </div>
-                    ))}
-                  </div>
+                  {pageSizeOptions.map(option => (
+                    <div 
+                      key={option} 
+                      className={`custom-select-option ${pageSize === option ? 'selected' : ''}`}
+                      onClick={() => {
+                        if (onPageSizeChange) {
+                          onPageSizeChange(option);
+                        }
+                        if (onPageChange) {
+                          onPageChange(1);
+                        }
+                        setIsDropdownOpen(false);
+                      }}
+                    >
+                      {option}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
-
-            {!MobileList && <span>entries</span>}
           </div>
         </div>
-        
-        <div className="ls-search-box">
-          <span>Search:</span>
-          <input 
-            type="text" 
-            placeholder={searchPlaceholder} 
-            value={internalSearch}
-            onChange={(e) => setInternalSearch(e.target.value)}
-          />
+
+        <div className="ls-toolbar-right">
+          <div className="ls-search-box">
+            <Search size={14} className="ls-search-icon" aria-hidden="true" />
+            <input 
+              type="text" 
+              placeholder={searchPlaceholder} 
+              value={internalSearch}
+              onChange={(e) => setInternalSearch(e.target.value)}
+            />
+          </div>
         </div>
       </div>
 
@@ -495,33 +492,38 @@ export default function ReportDataTableCard({
       
       <div className="ls-toolbar-bottom">
         <div className="ls-pagination-info">
-          Showing {startEntry} to {endEntry} of {effectiveTotal.toLocaleString('en-IN')} entries
+          Showing <strong>{startEntry}</strong> to <strong>{endEntry}</strong> of <strong>{effectiveTotal.toLocaleString('en-IN')}</strong> records
         </div>
         
-        {totalPages > 1 && (
+        <div className="ls-pagination-right">
+          <span className="ls-pagination-range">
+            {startEntry} - {endEntry} of {effectiveTotal.toLocaleString('en-IN')}
+          </span>
           <div className="ls-pagination-controls">
             <button 
-              className="ls-page-btn" 
+              type="button"
+              className="ls-page-btn ls-page-btn-icon" 
+              onClick={() => !isLoading && onPageChange && onPageChange(1)}
+              disabled={pageIndex <= 1}
+              aria-label="First page"
+              title="First page"
+            >
+              <ChevronsLeft size={14} />
+            </button>
+            <button 
+              type="button"
+              className="ls-page-btn ls-page-btn-icon" 
               onClick={() => !isLoading && onPageChange && onPageChange(pageIndex - 1)}
               disabled={pageIndex <= 1}
+              aria-label="Previous page"
+              title="Previous page"
             >
-              Previous
+              <ChevronLeft size={14} />
             </button>
             
-            {pageNumbers[0] > 1 && (
-              <>
-                <button 
-                  className="ls-page-btn" 
-                  onClick={() => !isLoading && onPageChange && onPageChange(1)}
-                >
-                  1
-                </button>
-                {pageNumbers[0] > 2 && <span className="ls-page-ellipsis">...</span>}
-              </>
-            )}
-
             {pageNumbers.map(pg => (
               <button 
+                type="button"
                 key={pg} 
                 className={`ls-page-btn ${pageIndex === pg ? 'active' : ''}`}
                 onClick={() => !isLoading && onPageChange && onPageChange(pg)}
@@ -530,27 +532,28 @@ export default function ReportDataTableCard({
               </button>
             ))}
 
-            {pageNumbers[pageNumbers.length - 1] < totalPages && (
-              <>
-                {pageNumbers[pageNumbers.length - 1] < totalPages - 1 && <span className="ls-page-ellipsis">...</span>}
-                <button 
-                  className="ls-page-btn" 
-                  onClick={() => !isLoading && onPageChange && onPageChange(totalPages)}
-                >
-                  {totalPages}
-                </button>
-              </>
-            )}
-            
             <button 
-              className="ls-page-btn" 
+              type="button"
+              className="ls-page-btn ls-page-btn-icon" 
               onClick={() => !isLoading && onPageChange && onPageChange(pageIndex + 1)}
               disabled={pageIndex >= totalPages}
+              aria-label="Next page"
+              title="Next page"
             >
-              Next
+              <ChevronRight size={14} />
+            </button>
+            <button 
+              type="button"
+              className="ls-page-btn ls-page-btn-icon" 
+              onClick={() => !isLoading && onPageChange && onPageChange(totalPages)}
+              disabled={pageIndex >= totalPages}
+              aria-label="Last page"
+              title="Last page"
+            >
+              <ChevronsRight size={14} />
             </button>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Export Range & Filter Selection Modal */}

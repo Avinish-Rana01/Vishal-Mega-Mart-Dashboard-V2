@@ -2,54 +2,73 @@
 
 .ls-table-wrapper {
   background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04), 0 0 3px rgba(0, 0, 0, 0.02);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  padding: 14px 18px;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px -2px rgba(15, 23, 42, 0.04);
+  border: 1px solid #e2e8f0;
+  padding: 0;
+  overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  color: #374151;
+  color: #334155;
   width: 100%;
   box-sizing: border-box;
-  transition: box-shadow 0.3s ease;
+  transition: box-shadow 0.2s ease;
 }
 
 .ls-table-wrapper:hover {
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.06), 0 0 4px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.06);
 }
 
-/* Top Toolbar - Single Row */
+/* Top Toolbar - Loss Prevention Clean Single Row */
 .ls-toolbar-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
   gap: 12px;
+  background: #ffffff;
 }
 
 .ls-toolbar-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ls-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .ls-export-btn {
-  background: linear-gradient(to right, #0ea5e9 0%, #2563eb 100%);
-  color: white;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #10B981;
+  color: #ffffff;
   border: none;
-  padding: 7px 16px;
-  border-radius: 8px;
-  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.15);
-  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+  transition: all 0.18s ease;
 }
 
-.ls-export-btn:hover {
-  background: linear-gradient(to right, #0284c7 0%, #1d4ed8 100%);
+.ls-export-btn:hover:not(:disabled) {
+  background: #059669;
   transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 10px rgba(16, 185, 129, 0.32);
+}
+
+.ls-export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* Real-time Streaming Export Progress Indicator */
@@ -243,26 +262,34 @@
 }
 
 .ls-search-box {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
   color: #64748b;
   font-weight: 500;
   font-size: 12px;
 }
 
+.ls-search-icon {
+  position: absolute;
+  left: 12px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
 .ls-search-box input {
-  padding: 6px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  padding: 7px 14px 7px 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
   outline: none;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: #1e293b;
-  width: 220px;
-  background-color: #f8fafc;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-  transition: all 0.2s ease;
+  width: 280px;
+  max-width: 100%;
+  background-color: #ffffff;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .ls-search-box input::placeholder {
@@ -271,22 +298,22 @@
 }
 
 .ls-search-box input:hover {
-  border-color: #cbd5e1;
+  border-color: #94a3b8;
   background-color: #ffffff;
 }
 
 .ls-search-box input:focus {
-  border-color: #3b82f6;
+  border-color: #3B82F6;
   background-color: #ffffff;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 }
 
-/* Modern Data Table Styling matching DashboardDataGrid */
+/* Modern Data Table Styling matching Loss Prevention */
 .vmm-table-container {
   overflow-x: auto;
   width: 100%;
   box-sizing: border-box;
-  margin: 6px 0 10px 0;
+  margin: 0;
   scrollbar-width: thin !important;
   scrollbar-color: #cbd5e1 #f8fafc !important;
   -ms-overflow-style: auto !important;
@@ -332,12 +359,13 @@
 
 .vmm-table th,
 .vmm-th {
-  background-color: #ffffff !important;
-  color: #475569 !important;
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
   font-weight: 600 !important;
-  padding: 10px 12px !important;
+  padding: 11px 14px !important;
   border: none !important;
-  border-bottom: 2px solid #e2e8f0 !important;
+  border-top: 1px solid #e2e8f0 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
   white-space: nowrap;
   user-select: none;
   text-align: center !important;
@@ -351,7 +379,7 @@
 
 .vmm-th.sortable:hover {
   color: #1e40af !important;
-  background-color: #f8fafc !important;
+  background-color: #e2e8f0 !important;
 }
 
 .vmm-th.sorted {
@@ -488,14 +516,18 @@
   }
 }
 
-/* Bottom Toolbar (Pagination) */
+/* Bottom Toolbar (Pagination matching Loss Prevention) */
 .ls-toolbar-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   font-size: 12px;
-  margin-top: 12px;
-  padding-top: 4px;
+  margin-top: 0;
+  padding: 12px 16px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
 }
 
 .ls-pagination-info {
@@ -503,37 +535,66 @@
   font-weight: 500;
 }
 
+.ls-pagination-info strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.ls-pagination-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ls-pagination-range {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .ls-pagination-controls {
   display: flex;
-  gap: 4px;
+  gap: 5px;
   align-items: center;
 }
 
 .ls-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  padding: 5px 11px;
-  border-radius: 6px;
+  padding: 0 8px;
+  border-radius: 8px;
   color: #475569;
   cursor: pointer;
   font-size: 12px;
-  font-weight: 500;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  font-weight: 600;
+  box-shadow: none;
   transition: all 0.15s ease;
 }
 
+.ls-page-btn-icon {
+  padding: 0;
+  width: 30px;
+  color: #64748b;
+}
+
 .ls-page-btn:hover:not(:disabled) {
-  background: #f8fafc;
+  background: #f1f5f9;
   border-color: #cbd5e1;
-  color: #1e293b;
+  color: #0f172a;
 }
 
 .ls-page-btn.active {
-  background: linear-gradient(135deg, #0ea5e9, #2563eb);
-  border-color: transparent;
-  color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 4px rgba(14, 165, 233, 0.4);
+  background: #3B82F6;
+  border-color: #3B82F6;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.28);
 }
 
 .ls-page-btn:disabled {
