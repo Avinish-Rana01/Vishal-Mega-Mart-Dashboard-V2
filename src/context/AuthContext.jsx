@@ -5,6 +5,8 @@ const AuthContext = createContext();
 
 // Master toggle for automatic session expiration (set to `true` to re-enable 1-hour auto-logout)
 const ENABLE_AUTO_LOGOUT = false;
+// Master toggle for mandatory first-login password change screen
+const ENABLE_MANDATORY_PASSWORD_CHANGE = false;
 // Session expires after 1 hour (in milliseconds)
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 
@@ -147,7 +149,7 @@ export const AuthProvider = ({ children }) => {
           setAllowedSections(Array.isArray(sections) ? sections : []);
           setRedirectPage(parsed.redirectPage ?? parsed.RedirectPage ?? null);
           const rawStatus = String(parsed.isLoginStatus ?? parsed.IsLoginStatus ?? '').trim();
-          const reqChange = Boolean(parsed.requirePasswordChange ?? parsed.RequirePasswordChange ?? (rawStatus === '0'));
+          const reqChange = ENABLE_MANDATORY_PASSWORD_CHANGE && Boolean(parsed.requirePasswordChange ?? parsed.RequirePasswordChange ?? (rawStatus === '0'));
           setRequirePasswordChange(reqChange);
         } catch (e) {
           setLoggedInUser(storedUser);
@@ -190,7 +192,7 @@ export const AuthProvider = ({ children }) => {
     const sections = userData?.allowedSections ?? userData?.AllowedSections ?? [];
     const rPage = userData?.redirectPage ?? userData?.RedirectPage ?? null;
     const rawStatus = String(userData?.isLoginStatus ?? userData?.IsLoginStatus ?? '').trim();
-    const reqChange = Boolean(userData?.requirePasswordChange ?? userData?.RequirePasswordChange ?? (rawStatus === '0'));
+    const reqChange = ENABLE_MANDATORY_PASSWORD_CHANGE && Boolean(userData?.requirePasswordChange ?? userData?.RequirePasswordChange ?? (rawStatus === '0'));
 
     setLoggedInUser(username);
     if (uid) setUserId(uid);

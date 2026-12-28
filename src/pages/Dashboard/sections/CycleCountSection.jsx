@@ -7,6 +7,8 @@ import SectionHeader, { DateBadge } from '../../../components/common/SectionHead
 import DashboardShimmer from '../../../components/common/DashboardShimmer';
 import DashboardDataGrid from '../../../components/charts/DashboardDataGrid';
 import CycleCountModal from '../../../components/modals/CycleCountModal';
+import CycleCountDetailsModal from '../../../components/modals/CycleCountDetailsModal';
+import NeuromorphicButton from '../../../components/common/NeuromorphicButton';
 import BaseDataTable from '../../../components/common/BaseDataTable';
 import CustomDropdown from '../../../components/common/CustomDropdown';
 import { SearchEmptyState, GlobalEmptyState } from '../../../components/common/ChartEmptyState';
@@ -515,6 +517,7 @@ export default function CycleCountSection() {
   const data = realData;
   const metrics = useCycleCountMetrics(data);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isViewAllOpen, setIsViewAllOpen] = useState(false);
   const [selectedRowData, setSelectedRowData] = useState(null);
   const [searchFilter, setSearchFilter] = useSessionState('cc_search_filter', '');
   const [sortBy, setSortBy] = useSessionState('cc_sort_by', 'DURATION_DESC');
@@ -738,6 +741,20 @@ export default function CycleCountSection() {
                   />
                 </>
               )}
+              <NeuromorphicButton
+                value="View All"
+                icon={<ExternalLink size={12} />}
+                onClick={() => setIsViewAllOpen(true)}
+                disabled={!metrics.parsedData || metrics.parsedData.length === 0}
+                style={{
+                  height: '28px',
+                  minHeight: '28px',
+                  padding: '0 13px',
+                  borderWidth: '1px',
+                  boxShadow: '0 1px 4px rgba(59, 130, 246, 0.1)',
+                  boxSizing: 'border-box'
+                }}
+              />
             </>
           }
         />
@@ -855,6 +872,16 @@ export default function CycleCountSection() {
       }}
       />
       </div>
+
+      {/* View All Modal */}
+      {isViewAllOpen && (
+        <CycleCountDetailsModal
+          data={metrics.parsedData}
+          onClose={() => setIsViewAllOpen(false)}
+          onRefClick={(rawRow) => handleRowClick(rawRow)}
+          isSubModalOpen={isModalOpen}
+        />
+      )}
 
       {/* Modal */}
       {isModalOpen && (
