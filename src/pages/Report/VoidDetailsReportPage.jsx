@@ -171,23 +171,15 @@ export default function VoidDetailsReportPage() {
   const columns = [
     { key: 'SR_NO', label: 'SR.NO', sortable: false, render: (val, row, idx) => ((pageIndex - 1) * pageSize) + idx + 1 },
     { key: 'DATE', label: 'DATE', sortKey: 'DATE', render: dateRenderer },
-    { key: 'VOID_QTY', label: 'VOID QTY', sortKey: 'VOID QTY', render: (val, row) => (
-        <span 
-          className="report-link-action"
-          onClick={() => handleNavigateToRecon(row)}
-        >
+    { key: 'VOID_QTY', label: 'VOID QTY', sortKey: 'VOID QTY', render: (val) => (
+        <span style={{ fontWeight: 600, color: '#0f172a' }}>
           {Number(val || 0).toLocaleString('en-IN')}
-          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
-    { key: 'ENCODE_QTY', label: 'ENCODED VS VOID (QTY)', sortKey: 'ENCODED VS VOID (QTY)', render: (val, row) => (
-        <span 
-          className="report-link-action"
-          onClick={() => handleNavigateToRecon(row)}
-        >
+    { key: 'ENCODE_QTY', label: 'ENCODED VS VOID (QTY)', sortKey: 'ENCODED VS VOID (QTY)', render: (val) => (
+        <span style={{ fontWeight: 600, color: '#0f172a' }}>
           {Number(val || 0).toLocaleString('en-IN')}
-          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },

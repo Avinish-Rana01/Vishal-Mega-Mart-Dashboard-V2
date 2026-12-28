@@ -35,6 +35,7 @@ export default function ReportDataTableCard({
   exportFilters = {},
   directExport = false,
   showExport = true,
+  extraToolbarActions = null,
   tableClassName = "vmm-table",
   getRowClassName = null,
   getRowStyle = null
@@ -370,6 +371,7 @@ export default function ReportDataTableCard({
               </button>
             )
           )}
+          {extraToolbarActions}
           
           <div className="ls-entries-select">
             <span>{MobileList ? 'Rows' : 'Show'}</span>

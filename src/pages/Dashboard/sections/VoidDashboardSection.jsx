@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import './VoidDashboardSection.css';
-import { Ban, ArrowUpRight } from 'lucide-react';
+import { Ban, ArrowUpRight, Info } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useVoidDashboard } from '../../../hooks/useDashboardData';
 import { saveDashboardReturnPoint } from '../../../utils/dashboardNavigationMemory';
@@ -154,6 +154,7 @@ export default function VoidDashboardSection() {
   const { data, totals, isLoading, error, refresh } = useVoidDashboard();
   const [chartView, setChartView] = React.useState('grouped');
   const [sortBy, setSortBy] = React.useState('VOID_DESC');
+  const [showInfo, setShowInfo] = React.useState(true);
   const navigate = useNavigate();
 
   // Smart defaults for sorting when switching views
@@ -246,7 +247,37 @@ export default function VoidDashboardSection() {
     <section className="ds-section">
       <SectionHeader 
         title="Void Dashboard"
-        subtitle="Overview of voided transactions across stores"
+        subtitle={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span>Overview of voided transactions across stores</span>
+            <button
+              type="button"
+              className={`vmm-ov-legend-toggle${showInfo ? ' is-active' : ''}`}
+              onClick={() => setShowInfo((prev) => !prev)}
+              aria-expanded={showInfo}
+              aria-label={showInfo ? 'Hide chart navigation info' : 'Show chart navigation info'}
+              title={showInfo ? 'Hide info' : 'Show info'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                cursor: 'pointer',
+                color: showInfo ? '#3B82F6' : '#64748b',
+                flexShrink: 0
+              }}
+            >
+              <Info size={14} strokeWidth={2.25} aria-hidden="true" />
+            </button>
+            {showInfo && (
+              <span style={{ fontSize: '12px', color: '#475569', fontWeight: 500, lineHeight: 1.4 }}>
+                <strong style={{ color: '#0f172a', fontWeight: 600 }}>Tip:</strong> Click on a store code below for <strong style={{ color: '#1d4ed8', fontWeight: 600 }}>VOID DETAILS REPORT</strong>, and on bars for <strong style={{ color: '#1d4ed8', fontWeight: 600 }}>VOID RECONCILIATION REPORT</strong> of that store.
+              </span>
+            )}
+          </span>
+        }
         icon={<Ban size={44} color="#3b82f6" strokeWidth={2.2} />}
         rightContent={<DateBadge />}
       />
@@ -306,8 +337,16 @@ export default function VoidDashboardSection() {
                   value="View Report" 
                   icon={<ArrowUpRight size={12} />} 
                   onClick={() => {
+                    const defaultStoreCode =
+                      (chartView === 'pending' ? pendingChartData?.[0]?.name : chartView === 'encoding' ? encodingChartData?.[0]?.name : barData?.[0]?.name) ||
+                      barData?.[0]?.name ||
+                      data?.[0]?.STORE ||
+                      data?.[0]?.STORE_CODE ||
+                      '';
                     saveDashboardReturnPoint('void');
-                    navigate('/reports/void-details');
+                    navigate('/reports/void-details', {
+                      state: { storeCode: defaultStoreCode }
+                    });
                   }}
                   style={{ height: '28px', minHeight: '28px', display: 'inline-flex', alignItems: 'center', margin: 0 }}
                   title="View Void Details Report"

@@ -334,8 +334,17 @@ export default function ReturnDashboardSection() {
                   value="View Report" 
                   icon={<ArrowUpRight size={12} />} 
                   onClick={() => {
+                    const defaultStoreCode =
+                      (chartView === 'pending' ? pendingChartData?.[0]?.name : chartView === 'encoding' ? encodingChartData?.[0]?.name : barData?.[0]?.name) ||
+                      barData?.[0]?.name ||
+                      data?.[0]?.Store_Code ||
+                      data?.[0]?.STORE_CODE ||
+                      data?.[0]?.STORE ||
+                      '';
                     saveDashboardReturnPoint('return');
-                    navigate('/reports/return-details');
+                    navigate('/reports/return-details', {
+                      state: { storeCode: defaultStoreCode }
+                    });
                   }}
                   style={{ height: '28px', minHeight: '28px', display: 'inline-flex', alignItems: 'center', margin: 0 }}
                   title="View Return Details Report"

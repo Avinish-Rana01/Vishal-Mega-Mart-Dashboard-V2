@@ -27,7 +27,8 @@ export default function DetailsModal({
   reportName,
   exportFilters,
   directExport = true,
-  exportData = null
+  exportData = null,
+  extraToolbarActions = null
 }) {
 
   const modalNode = (
@@ -92,6 +93,7 @@ export default function DetailsModal({
                 reportName={reportName}
                 exportFilters={exportFilters}
                 directExport={directExport}
+                extraToolbarActions={extraToolbarActions}
               />
             </div>
           )}

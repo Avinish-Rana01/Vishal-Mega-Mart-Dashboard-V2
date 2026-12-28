@@ -170,22 +170,14 @@ export default function ReturnDetailsReportPage() {
     { key: 'SR_NO', label: 'SR.NO', sortable: false, render: (val, row, idx) => ((pageIndex - 1) * pageSize) + idx + 1 },
     { key: 'DATE', label: 'DATE', sortKey: 'DATE', render: (val, row) => dateRenderer(val || row.BILL_DATE) },
     { key: 'RETURN_QTY', label: 'RETURN QTY', sortKey: 'RETURN QTY', render: (val, row) => (
-        <span 
-          className="report-link-action"
-          onClick={() => handleNavigateToRecon(row)}
-        >
+        <span style={{ fontWeight: 600, color: '#0f172a' }}>
           {Number((val ?? row.QTY) || 0).toLocaleString('en-IN')}
-          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },
     { key: 'ENCODE_QTY', label: 'ENCODED VS RETURN (QTY)', sortKey: 'ENCODED VS RETURN (QTY)', render: (val, row) => (
-        <span 
-          className="report-link-action"
-          onClick={() => handleNavigateToRecon(row)}
-        >
+        <span style={{ fontWeight: 600, color: '#0f172a' }}>
           {Number((val ?? row.ENCODED_QTY) || 0).toLocaleString('en-IN')}
-          <ExternalLink size={11} style={{ display: 'inline', marginLeft: 4, verticalAlign: 'middle', opacity: 0.78 }} />
         </span>
       )
     },

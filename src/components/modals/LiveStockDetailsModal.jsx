@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Store, Database, ScanLine, MinusCircle, ExternalLink } from 'lucide-react';
 import DetailsModal from '../common/DetailsModal';
 import { saveDashboardReturnPoint } from '../../utils/dashboardNavigationMemory';
+import { useStreamingExport } from '../../hooks/useStreamingExport';
+import { getActiveUserId } from '../../services/stockService';
 
 function formatSyncDate(rawDate) {
   if (!rawDate) return '-';
@@ -41,6 +43,12 @@ export default function LiveStockDetailsModal({ data = [], onClose }) {
   const [sortDirection, setSortDirection] = useState('desc');
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const {
+    isExporting: isFullExporting,
+    progressPercent: fullExportProgress,
+    startExport: startFullExport,
+    cancelExport: cancelFullExport
+  } = useStreamingExport();
 
   // Close modal on Escape key
   useEffect(() => {
@@ -127,25 +135,25 @@ export default function LiveStockDetailsModal({ data = [], onClose }) {
     return [
       {
         title: 'NO OF STORES',
-        value: filteredRows.length,
+        value: formatIndianNumber(filteredRows.length),
         waveColor: ['#f0abfc', '#d946ef'],
         icon: <Store size={18} />
       },
       {
         title: 'SAP STOCK',
-        value: totalSap,
+        value: formatIndianNumber(totalSap),
         waveColor: ['#bef264', '#65a30d'],
         icon: <Database size={18} />
       },
       {
         title: 'RFID STOCK',
-        value: totalRfid,
+        value: formatIndianNumber(totalRfid),
         waveColor: ['#a5b4fc', '#6366f1'],
         icon: <ScanLine size={18} />
       },
       {
         title: 'DIFFERENCE',
-        value: totalDiff,
+        value: formatIndianNumber(totalDiff),
         waveColor: ['#5eead4', '#0d9488'],
         icon: <MinusCircle size={18} />
       }
@@ -348,6 +356,76 @@ export default function LiveStockDetailsModal({ data = [], onClose }) {
     setPageIndex(1);
   };
 
+  const latestSyncDate = useMemo(() => {
+    let latest = '';
+    for (const row of normalizedRows) {
+      if (row.DATE && row.DATE !== '-' && row.DATE > latest) {
+        latest = row.DATE;
+      }
+    }
+    return latest || new Date().toISOString().split('T')[0];
+  }, [normalizedRows]);
+
+  const handleFullSapExport = () => {
+    const params = new URLSearchParams({
+      reportName: 'LIVE_STOCK_ALL_STORES_EXPORT',
+      format: 'xlsx',
+      fromDate: latestSyncDate,
+      toDate: latestSyncDate
+    });
+    const activeUid = getActiveUserId();
+    if (activeUid) {
+      params.append('userId', String(activeUid));
+    }
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+    const downloadUrl = `${apiBase}/api/reports/export?${params.toString()}`;
+    startFullExport({
+      downloadUrl,
+      fileName: `Live_Stock_All_Stores_SAP_${latestSyncDate}.xlsx`
+    });
+  };
+
+  const fullExportButton = isFullExporting ? (
+    <div className="ls-export-progress-container" title="Exporting All Stores SAP Stock (.xlsx)">
+      <div className="ls-export-progress-track">
+        <div
+          className={`ls-export-progress-bar ${fullExportProgress > 0 ? '' : 'indeterminate'}`}
+          style={{ width: `${Math.max(5, fullExportProgress)}%` }}
+        />
+      </div>
+      <div className="ls-export-progress-label">
+        <span>{fullExportProgress > 0 && fullExportProgress < 100 ? `SAP Export: ${fullExportProgress}%` : 'Exporting SAP...'}</span>
+        <button
+          type="button"
+          className="ls-export-cancel-btn"
+          onClick={cancelFullExport}
+          title="Cancel Export"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+  ) : (
+    <button
+      type="button"
+      className="ls-export-btn"
+      onClick={handleFullSapExport}
+      disabled={normalizedRows.length === 0}
+      style={{
+        background: 'linear-gradient(135deg, #0f766e 0%, #10B981 100%)',
+        border: 'none'
+      }}
+      title="Stream detailed article-level SAP stock Excel for all your authorized stores"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px', verticalAlign: 'text-bottom' }}>
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      Export All SAP Stock
+    </button>
+  );
+
   return (
     <DetailsModal
       title="LIVE STOCK DETAILS"
@@ -376,6 +454,7 @@ export default function LiveStockDetailsModal({ data = [], onClose }) {
       sortDirection={sortDirection}
       exportFileName="Live_Stock_All_Stores.xlsx"
       directExport={true}
+      extraToolbarActions={fullExportButton}
     />
   );
 }
