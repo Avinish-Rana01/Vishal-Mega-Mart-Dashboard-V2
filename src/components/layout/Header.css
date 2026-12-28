@@ -83,7 +83,12 @@ html[data-vmm-reveal-docking="true"] .vmm-brand-logo-icon {
   opacity: 0;
 }
 
-main.vmm-dashboard-body:focus:not(:focus-visible) {
+main.vmm-dashboard-body:focus,
+main.vmm-dashboard-body:focus:not(:focus-visible),
+main.flex-col-main:focus,
+main.flex-col-main:focus:not(:focus-visible),
+main.vmm-dashboard-content:focus:not(:focus-visible),
+.vmm-page-body:focus:not(:focus-visible) {
   outline: none;
 }
 

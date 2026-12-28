@@ -654,7 +654,7 @@ export default function DashboardPage() {
       if (!target || !(target instanceof Element)) return;
       if (target.closest('input, textarea, select, [contenteditable="true"], [role="tablist"]')) return;
       if (target.isContentEditable || window.getSelection()?.isCollapsed === false) return;
-      if (document.querySelector('dialog[open], [aria-modal="true"], .vmm-pw-backdrop')) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"], .vmm-pw-backdrop, .vmm-modal-overlay')) return;
       handleTabKeyDown(e);
     };
     window.addEventListener('keydown', onPageArrow);

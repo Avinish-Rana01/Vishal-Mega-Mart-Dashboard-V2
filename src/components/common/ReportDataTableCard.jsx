@@ -302,6 +302,37 @@ export default function ReportDataTableCard({
     }
   }, [effectiveTotal, pageIndex, totalPages, onPageChange]);
 
+  // Smooth Left/Right arrow-key pagination across all report tables & paginated modals
+  useEffect(() => {
+    if (!onPageChange || totalPages <= 1) return;
+
+    const handlePageArrow = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (isLoading || isRefreshing) return;
+
+      const target = e.target;
+      if (target && target instanceof Element) {
+        if (target.closest('input, textarea, select, [contenteditable="true"], [role="listbox"], [role="menu"], [role="combobox"], [role="tablist"]')) {
+          return;
+        }
+        if (target.isContentEditable) return;
+      }
+      if (window.getSelection()?.isCollapsed === false) return;
+
+      if (e.key === 'ArrowRight' && pageIndex < totalPages) {
+        e.preventDefault();
+        onPageChange(pageIndex + 1);
+      } else if (e.key === 'ArrowLeft' && pageIndex > 1) {
+        e.preventDefault();
+        onPageChange(pageIndex - 1);
+      }
+    };
+
+    window.addEventListener('keydown', handlePageArrow);
+    return () => window.removeEventListener('keydown', handlePageArrow);
+  }, [onPageChange, pageIndex, totalPages, isLoading, isRefreshing]);
+
   const getPageNumbers = () => {
     const pages = [];
     const maxVisible = 5;
