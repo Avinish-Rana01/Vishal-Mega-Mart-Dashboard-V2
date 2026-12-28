@@ -5,6 +5,7 @@ import './ReturnDashboardSection.css';
 import { useReturnDashboard } from '../../../hooks/useDashboardData';
 import { saveDashboardReturnPoint } from '../../../utils/dashboardNavigationMemory';
 import SectionHeader, { DateBadge } from '../../../components/common/SectionHeader';
+import InfoNoteToggle from '../../../components/common/InfoNoteToggle';
 import CurvedCard from '../../../components/common/CurvedCard';
 import KpiCard2 from '../../../components/charts/KpiCard2';
 import LiveTickerValue from '../../../components/common/LiveTickerValue';
@@ -266,7 +267,14 @@ export default function ReturnDashboardSection() {
     <section className="ds-section">
       <SectionHeader 
         title="Return Dashboard" 
-        subtitle="Overview of customer return transactions"
+        subtitle={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span>Overview of customer return transactions</span>
+            <InfoNoteToggle defaultOpen={false}>
+              Click on a store code below for RETURN DETAILS REPORT, and on bars for RETURN RECONCILIATION REPORT of that store.
+            </InfoNoteToggle>
+          </span>
+        }
         icon={<RotateCcw size={44} color="#3b82f6" strokeWidth={2.2} />}
         rightContent={<DateBadge />} 
       />
