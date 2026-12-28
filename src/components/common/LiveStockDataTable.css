@@ -808,6 +808,12 @@
   pointer-events: all;
 }
 
+.vmm-table-loading-overlay > .vmm-truck-loader-shell {
+  position: sticky;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
 .vmm-table-loader-pill {
   position: sticky;
   left: 50%;

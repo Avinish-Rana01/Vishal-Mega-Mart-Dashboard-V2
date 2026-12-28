@@ -1,6 +1,9 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Loader2, Search, Inbox } from 'lucide-react';
+import { ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Search, Inbox, Loader2 } from 'lucide-react';
+import TruckLoader from './TruckLoader';
 import useMobileViewport from '../../hooks/useMobileViewport';
+
+export const ENABLE_TRUCK_LOADER = false;
 
 // Keep scroll updates local so a swipe doesn't re-render the table's rows.
 function MobileTableNavigation({ viewportRef }) {
@@ -180,10 +183,14 @@ export default function BaseDataTable({
       <div className="dt-container" style={{ position: 'relative', minWidth: '100%', width: 'max-content' }}>
         {isLoading && (
           <div className="vmm-table-loading-overlay">
-            <div className="vmm-table-loader-pill">
-              <Loader2 size={16} className="vmm-table-spinner" />
-              <span>Loading records...</span>
-            </div>
+            {ENABLE_TRUCK_LOADER ? (
+              <TruckLoader label="Loading records..." />
+            ) : (
+              <div className="vmm-table-loader-pill" role="status" aria-live="polite">
+                <Loader2 size={14} className="vmm-table-spinner" />
+                <span>Loading records...</span>
+              </div>
+            )}
           </div>
         )}
         <table className={`${tableClassName} dataTable ${striped ? 'vmm-table-striped' : ''}`}>

@@ -1,0 +1,132 @@
+.vmm-truck-loader-shell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.vmm-truck-loader {
+  width: 116px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vmm-truck-wrapper {
+  width: 200px;
+  height: 100px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: center;
+  justify-content: flex-end;
+  overflow-x: hidden;
+  overflow-y: visible;
+  transform: scale(0.58);
+  transform-origin: center;
+}
+
+.vmm-truck-body {
+  width: 130px;
+  height: fit-content;
+  margin-bottom: 6px;
+}
+
+.vmm-truck-tires {
+  width: 130px;
+  height: fit-content;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px 0 15px;
+  position: absolute;
+  bottom: 0;
+  z-index: 2;
+}
+
+.vmm-truck-tires svg {
+  width: 24px;
+  height: 24px;
+}
+
+.vmm-truck-road {
+  width: 100%;
+  height: 1.5px;
+  background-color: #282828;
+  position: relative;
+  bottom: 0;
+  align-self: flex-end;
+  border-radius: 3px;
+}
+
+.vmm-truck-road::before {
+  content: "";
+  position: absolute;
+  width: 20px;
+  height: 100%;
+  background-color: #282828;
+  right: -50%;
+  border-radius: 3px;
+  border-left: 10px solid #ffffff;
+}
+
+.vmm-truck-road::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 100%;
+  background-color: #282828;
+  right: -65%;
+  border-radius: 3px;
+  border-left: 4px solid #ffffff;
+}
+
+.vmm-truck-lamp-post {
+  position: absolute;
+  bottom: 0;
+  right: -90%;
+  height: 90px;
+  z-index: 1;
+}
+
+.vmm-truck-loader-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #334155;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@keyframes vmm-truck-motion {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes vmm-truck-road-scroll {
+  0% {
+    transform: translateX(0px);
+  }
+  100% {
+    transform: translateX(-350px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vmm-truck-body {
+    animation: vmm-truck-motion 1s linear infinite;
+  }
+
+  .vmm-truck-road::before,
+  .vmm-truck-road::after,
+  .vmm-truck-lamp-post {
+    animation: vmm-truck-road-scroll 1.4s linear infinite;
+  }
+}

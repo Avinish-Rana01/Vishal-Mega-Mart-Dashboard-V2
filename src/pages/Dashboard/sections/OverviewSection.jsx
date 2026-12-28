@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Download,
+  FileSpreadsheet,
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
@@ -654,13 +654,19 @@ export default function OverviewSection({ onJumpToSection }) {
 
             <button
               type="button"
-              className="cc-action-btn cc-export-btn vmm-ov-excel-btn"
+              className="ls-export-btn"
               onClick={() => exportScorecardToExcel(sortedRows, permissions)}
               disabled={sortedRows.length === 0}
+              style={{
+                padding: '6px 14px',
+                fontSize: '12px',
+                borderRadius: '10px',
+                height: '30px'
+              }}
               title={isWarehouseOnly ? 'Export DC Dispatch Scorecard to Excel' : 'Export Store Scorecard to Excel'}
             >
-              <Download size={13} />
-              <span>Excel</span>
+              <FileSpreadsheet size={14} strokeWidth={2.1} aria-hidden="true" />
+              <span>Export to Excel</span>
             </button>
           </div>
         </div>
