@@ -3,6 +3,8 @@ import { liveStockSocket } from '../services/liveStockSocket';
 
 const AuthContext = createContext();
 
+// Master toggle for automatic session expiration (set to `true` to re-enable 1-hour auto-logout)
+const ENABLE_AUTO_LOGOUT = false;
 // Session expires after 1 hour (in milliseconds)
 const SESSION_DURATION_MS = 60 * 60 * 1000;
 
@@ -126,9 +128,9 @@ export const AuthProvider = ({ children }) => {
     const storedUser = sessionStorage.getItem('vmm_user');
     const loginTime = sessionStorage.getItem('vmm_login_time');
 
-    if (storedUser && loginTime) {
-      const elapsed = Date.now() - parseInt(loginTime, 10);
-      if (elapsed < SESSION_DURATION_MS) {
+    if (storedUser && (!ENABLE_AUTO_LOGOUT || loginTime)) {
+      const elapsed = loginTime ? Date.now() - parseInt(loginTime, 10) : 0;
+      if (!ENABLE_AUTO_LOGOUT || elapsed < SESSION_DURATION_MS) {
         setIsLoggedIn(true);
         try {
           const parsed = JSON.parse(storedUser);
@@ -163,7 +165,7 @@ export const AuthProvider = ({ children }) => {
 
   // Periodic check while the page is actively kept open
   useEffect(() => {
-    if (!isLoggedIn) return;
+    if (!ENABLE_AUTO_LOGOUT || !isLoggedIn) return;
 
     const checkExpiration = () => {
       const loginTime = sessionStorage.getItem('vmm_login_time');
