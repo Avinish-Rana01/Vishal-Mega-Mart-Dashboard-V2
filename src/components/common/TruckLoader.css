@@ -56,7 +56,7 @@
 .vmm-truck-road {
   width: 100%;
   height: 1.5px;
-  background-color: #282828;
+  background-color: #475569;
   position: relative;
   bottom: 0;
   align-self: flex-end;
@@ -68,7 +68,7 @@
   position: absolute;
   width: 20px;
   height: 100%;
-  background-color: #282828;
+  background-color: #475569;
   right: -50%;
   border-radius: 3px;
   border-left: 10px solid #ffffff;
@@ -79,7 +79,7 @@
   position: absolute;
   width: 10px;
   height: 100%;
-  background-color: #282828;
+  background-color: #475569;
   right: -65%;
   border-radius: 3px;
   border-left: 4px solid #ffffff;

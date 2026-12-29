@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { ClipboardList, Database, ScanLine, MinusCircle, ExternalLink } from 'lucide-react';
 import DetailsModal from '../common/DetailsModal';
 import { saveDashboardReturnPoint } from '../../utils/dashboardNavigationMemory';
+import { useStreamingExport } from '../../hooks/useStreamingExport';
+import { getActiveUserId } from '../../services/stockService';
 
 function parseNumeric(val) {
   if (val === null || val === undefined || val === '') return 0;
@@ -35,6 +37,12 @@ export default function CycleCountDetailsModal({ data = [], onClose, onRefClick,
   const [sortDirection, setSortDirection] = useState('desc');
   const [pageIndex, setPageIndex] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const {
+    isExporting: isFullExporting,
+    progressPercent: fullExportProgress,
+    startExport: startFullExport,
+    cancelExport: cancelFullExport
+  } = useStreamingExport();
 
   // Close modal on Escape key (only when no child modal is open on top)
   useEffect(() => {
@@ -418,6 +426,66 @@ export default function CycleCountDetailsModal({ data = [], onClose, onRefClick,
     setPageIndex(1);
   };
 
+  const handleFullCycleCountExport = () => {
+    const params = new URLSearchParams({
+      reportName: 'EXPORT_CYCLE_COUNT_ALLDATA',
+      format: 'xlsx'
+    });
+    const activeUid = getActiveUserId();
+    if (activeUid) {
+      params.append('userId', String(activeUid));
+    }
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+    const downloadUrl = `${apiBase}/api/reports/export?${params.toString()}`;
+    const today = new Date().toISOString().split('T')[0];
+    startFullExport({
+      downloadUrl,
+      fileName: `Cycle_Count_All_Data_${today}.xlsx`
+    });
+  };
+
+  const fullExportButton = isFullExporting ? (
+    <div className="ls-export-progress-container" title="Exporting All Stores Cycle Count Data (.xlsx)">
+      <div className="ls-export-progress-track">
+        <div
+          className={`ls-export-progress-bar ${fullExportProgress > 0 ? '' : 'indeterminate'}`}
+          style={{ width: `${Math.max(5, fullExportProgress)}%` }}
+        />
+      </div>
+      <div className="ls-export-progress-label">
+        <span>{fullExportProgress > 0 && fullExportProgress < 100 ? `Exporting: ${fullExportProgress}%` : 'Exporting...'}</span>
+        <button
+          type="button"
+          className="ls-export-cancel-btn"
+          onClick={cancelFullExport}
+          title="Cancel Export"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+  ) : (
+    <button
+      type="button"
+      className="ls-export-btn"
+      onClick={handleFullCycleCountExport}
+      disabled={normalizedRows.length === 0}
+      style={{
+        background: '#3B82F6',
+        border: 'none',
+        boxShadow: '0 2px 6px rgba(59, 130, 246, 0.25)'
+      }}
+      title="Stream detailed latest cycle count Excel for all your authorized stores"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '6px', verticalAlign: 'text-bottom' }}>
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="7 10 12 15 17 10" />
+        <line x1="12" y1="15" x2="12" y2="3" />
+      </svg>
+      Export All Cycle Count
+    </button>
+  );
+
   return (
     <DetailsModal
       title="CYCLE COUNT DETAILS"
@@ -446,6 +514,7 @@ export default function CycleCountDetailsModal({ data = [], onClose, onRefClick,
       sortDirection={sortDirection}
       exportFileName="Cycle_Count_All_Stores.xlsx"
       directExport={true}
+      extraToolbarActions={fullExportButton}
     />
   );
 }

@@ -3,7 +3,7 @@ import { ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Search, Inb
 import TruckLoader from './TruckLoader';
 import useMobileViewport from '../../hooks/useMobileViewport';
 
-export const ENABLE_TRUCK_LOADER = false;
+export const ENABLE_TRUCK_LOADER = true;
 
 // Keep scroll updates local so a swipe doesn't re-render the table's rows.
 function MobileTableNavigation({ viewportRef }) {
