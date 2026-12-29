@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import * as XLSX from 'xlsx';
+import { exportFormattedExcel } from '../../utils/excelExport';
 import { Search, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight, FileSpreadsheet } from 'lucide-react';
 import BaseDataTable from './BaseDataTable';
 import useMobileViewport from '../../hooks/useMobileViewport';
@@ -215,8 +215,8 @@ export default function ReportDataTableCard({
     });
   };
 
-  // Handle Export to Native XLSX or CSV
-  const handleExportCSV = () => {
+  // Handle Export to formatted XLSX (matching C# MiniExcel server styling) or CSV
+  const handleExportCSV = async () => {
     const exportSource = (exportData && Array.isArray(exportData) && exportData.length > 0) ? exportData : filteredData;
     if (!exportSource || exportSource.length === 0) return;
     
@@ -229,24 +229,27 @@ export default function ReportDataTableCard({
 
     const fileName = exportFileName || "Report.xlsx";
     const isCsvRequested = fileName.toLowerCase().endsWith('.csv');
+    const columnHeaders = exportableCols.map(col => col.label || col.key);
 
     // Build row objects with header labels as keys
     const sheetData = exportSource.map(row => {
       const rowObj = {};
       exportableCols.forEach(col => {
-        let val = row[col.key];
-        if (val === null || val === undefined) val = '';
-        rowObj[col.label || col.key] = val;
+        const val = row[col.key];
+        rowObj[col.label || col.key] = (val === null || val === undefined) ? null : val;
       });
       return rowObj;
     });
 
     if (!isCsvRequested) {
       try {
-        const worksheet = XLSX.utils.json_to_sheet(sheetData);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-        XLSX.writeFile(workbook, fileName);
+        const sheetName = fileName.replace(/\.xlsx$/i, '');
+        await exportFormattedExcel({
+          rows: sheetData,
+          headers: columnHeaders,
+          fileName,
+          sheetName
+        });
         return;
       } catch (err) {
         console.error('XLSX export error, falling back to CSV:', err);

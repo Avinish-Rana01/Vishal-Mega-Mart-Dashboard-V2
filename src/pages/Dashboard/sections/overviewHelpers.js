@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import { exportFormattedExcel } from '../../../utils/excelExport';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -527,7 +527,7 @@ export const buildOverviewData = (apiResponse, permissions = {}) => {
 /**
  * Exports the role-scoped Scorecard table directly to Excel (.xlsx).
  */
-export const exportScorecardToExcel = (storeRows = [], permissions = {}) => {
+export const exportScorecardToExcel = async (storeRows = [], permissions = {}) => {
   const isWarehouseOnly = !permissions.live_stock && !permissions.sale && (permissions.dc_validation || permissions.dc_encoding);
 
   const sheetRows = storeRows.map((r) => {
@@ -565,15 +565,23 @@ export const exportScorecardToExcel = (storeRows = [], permissions = {}) => {
     if (permissions.cycle_count) {
       row['Last Cycle Count'] = r.lastCycleCount;
     }
-    row.Reasons = r.reasons.map((item) => item.text).join(' | ');
+    row.Reasons = r.reasons.map((item) => item.text).join(', ');
     return row;
   });
 
-  const worksheet = XLSX.utils.json_to_sheet(sheetRows);
-  const workbook = XLSX.utils.book_new();
+  const maxReasonLen = sheetRows.reduce(
+    (max, r) => Math.max(max, String(r.Reasons || '').length),
+    0
+  );
+  const reasonsColWidth = Math.min(200, Math.max(85, maxReasonLen + 6));
+
   const sheetName = isWarehouseOnly ? 'DC Dispatch Scorecard' : 'Store Scorecard';
-  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   const todayStr = new Date().toLocaleDateString('en-CA');
   const filePrefix = isWarehouseOnly ? 'DC_Overview_Scorecard' : 'Store_Overview_Scorecard';
-  XLSX.writeFile(workbook, `${filePrefix}_${todayStr}.xlsx`);
+  await exportFormattedExcel({
+    rows: sheetRows,
+    fileName: `${filePrefix}_${todayStr}.xlsx`,
+    sheetName,
+    columnWidths: { Reasons: reasonsColWidth },
+  });
 };
